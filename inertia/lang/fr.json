@@ -1,0 +1,329 @@
+{
+    "title": "Consilium",
+    "home": {
+        "title": "Simulateur de gouvernance",
+        "subtitle": "Simulez l'impact de n'importe quelle réforme sur la France, mois par mois. Connectez-vous pour commencer.",
+        "enter": "Accéder au simulateur",
+        "login": "Se connecter",
+        "register": "Créer un compte"
+    },
+    "layout": {
+        "nav": {
+            "label": "Navigation principale",
+            "home": "Accueil – Consilium",
+            "menu": "Menu de navigation",
+            "login": "Se connecter",
+            "account": "Mon compte",
+            "simulator": "Simulateur"
+        },
+        "theme": {
+            "enableDark": "Activer le mode sombre",
+            "enableLight": "Activer le mode clair"
+        },
+        "footer": {
+            "rm-language": "MR . FR",
+            "legal": "Mentions légales",
+            "terms": "CGU"
+        }
+    },
+    "terms": {
+        "title": "Conditions générales d'utilisation",
+        "lastUpdated": "Dernière mise à jour : juin 2025",
+        "outdatedBanner": "Les conditions générales d'utilisation ont été mises à jour. Veuillez les relire et les accepter pour continuer à utiliser votre compte.",
+        "deactivatedBanner": "Votre compte a été désactivé car vous n'avez pas accepté les nouvelles CGU dans le délai imparti. Acceptez-les ci-dessous pour réactiver votre accès.",
+        "reaccept": "J'accepte les nouvelles CGU",
+        "acceptSuccess": "CGU acceptées, merci !",
+        "object": {
+            "title": "Objet",
+            "content": "Le présent site propose un simulateur de gouvernance permettant de simuler l'impact de réformes sur la France, mois par mois. L'accès au simulateur nécessite la création d'un compte."
+        },
+        "access": {
+            "title": "Accès et inscription",
+            "content": "L'inscription est ouverte à toute personne majeure. Elle requiert une adresse email valide et un nom d'utilisateur. En créant un compte, vous acceptez les présentes CGU."
+        },
+        "data": {
+            "title": "Données personnelles",
+            "content": "L'adresse email et le nom d'utilisateur sont utilisés uniquement pour la connexion à votre compte. Ils ne sont jamais partagés avec des tiers. Vous pouvez demander la suppression de votre compte et de vos données à tout moment depuis votre profil."
+        },
+        "account": {
+            "title": "Suppression du compte",
+            "content": "Vous pouvez supprimer votre compte à tout moment depuis votre espace profil. La suppression est immédiate et définitive : toutes vos données personnelles sont effacées."
+        },
+        "responsibility": {
+            "title": "Responsabilité",
+            "content": "L'éditeur s'efforce d'assurer la disponibilité du service mais ne peut garantir une disponibilité permanente."
+        },
+        "changes": {
+            "title": "Modification des CGU",
+            "content": "Les présentes CGU peuvent être modifiées à tout moment. Les membres inscrits seront informés de toute modification substantielle. La poursuite de l'utilisation du service après notification vaut acceptation des nouvelles CGU."
+        },
+        "law": {
+            "title": "Droit applicable",
+            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, les tribunaux français seront seuls compétents."
+        }
+    },
+    "auth": {
+        "login": {
+            "title": "Connexion",
+            "subtitle": "Entrez vos identifiants pour accéder à votre compte",
+            "email": "Email",
+            "password": "Mot de passe",
+            "submit": "Se connecter",
+            "noAccount": "Pas encore de compte ?",
+            "register": "S'inscrire",
+            "forgotPassword": "Mot de passe oublié ?",
+            "acceptTerms": "J'ai lu et j'accepte les",
+            "termsLink": "conditions générales d'utilisation"
+        },
+        "forgotPassword": {
+            "title": "Mot de passe oublié",
+            "subtitle": "Renseignez votre adresse email pour recevoir un lien de réinitialisation",
+            "email": "Email",
+            "submit": "Envoyer le lien",
+            "backToLogin": "Retour à la connexion"
+        },
+        "register": {
+            "title": "Créer un compte",
+            "subtitle": "Renseignez vos informations pour rejoindre le projet",
+            "username": "Nom d'utilisateur",
+            "email": "Email",
+            "password": "Mot de passe",
+            "confirmation": "Confirmer le mot de passe",
+            "mismatch": "Les mots de passe ne correspondent pas",
+            "submit": "Créer mon compte",
+            "hasAccount": "Déjà un compte ?",
+            "login": "Se connecter",
+            "acceptTerms": "J'ai lu et j'accepte les",
+            "termsLink": "conditions générales d'utilisation",
+            "rules": {
+                "length": "8 caractères minimum",
+                "upper": "Une lettre majuscule",
+                "lower": "Une lettre minuscule",
+                "digit": "Un chiffre",
+                "special": "Un caractère spécial"
+            }
+        }
+    },
+    "passwordReset": {
+        "title": "Nouveau mot de passe",
+        "password": "Mot de passe",
+        "confirmation": "Confirmer le mot de passe",
+        "mismatch": "Les mots de passe ne correspondent pas",
+        "submit": "Enregistrer le nouveau mot de passe",
+        "rules": {
+            "length": "8 caractères minimum",
+            "upper": "Une lettre majuscule",
+            "lower": "Une lettre minuscule",
+            "digit": "Un chiffre",
+            "special": "Un caractère spécial"
+        }
+    },
+    "profile": {
+        "title": "Mon profil",
+        "username": "Nom d'utilisateur",
+        "email": "Adresse email",
+        "memberSince": "Membre depuis",
+        "lastUpdate": "Profil modifié le",
+        "save": "Enregistrer",
+        "resetPassword": "Recevoir un email de réinitialisation",
+        "resetPasswordSending": "Envoi en cours…",
+        "dropdown": "Mon profil",
+        "exportData": "Exporter mes données",
+        "deleteAccount": "Supprimer mon compte",
+        "deleteAccountConfirm": {
+            "title": "Supprimer le compte",
+            "description": "Cette action est irréversible. Votre compte et toutes vos données seront définitivement supprimés.",
+            "cancel": "Annuler",
+            "confirm": "Supprimer"
+        }
+    },
+    "errors": {
+        "notFound": {
+            "title": "Page introuvable",
+            "description": "La page que vous recherchez n'existe pas ou a été déplacée.",
+            "back": "Retour à l'accueil"
+        }
+    },
+    "admin": {
+        "title": "Admin",
+        "layout": {
+            "logout": "Se déconnecter",
+            "menu": {
+                "home": "Page d'accueil",
+                "dashboard": "Tableau de bord",
+                "users": "Utilisateurs"
+            }
+        },
+        "dashboard": {
+            "title": "Tableau de bord",
+            "invalidateTerms": "Invalider les CGU",
+            "invalidateTermsConfirm": {
+                "title": "Invalider les CGU ?",
+                "description": "Tous les utilisateurs (hors admins) devront relire et réaccepter les CGU. Cette action est irréversible.",
+                "gracePeriodDays": "Délai de grâce (jours)",
+                "gracePeriodDaysHint": "Les utilisateurs ont ce délai pour accepter avant désactivation du compte.",
+                "note": "Note (optionnelle)",
+                "notePlaceholder": "Ex : mise à jour RGPD juin 2025",
+                "cancel": "Annuler",
+                "confirm": "Invalider"
+            }
+        },
+        "users": {
+            "title": "Utilisateurs",
+            "table": {
+                "username": "Nom d'utilisateur",
+                "email": "Email",
+                "role": "Rôle",
+                "enabled": "Actif",
+                "acceptedTerms": "CGU acceptées",
+                "createdAt": "Inscrit le",
+                "actions": "Actions",
+                "view": "Voir",
+                "userCount": "utilisateur | utilisateur | utilisateurs",
+                "empty": "Aucun utilisateur trouvé"
+            },
+            "show": {
+                "title": "Utilisateur",
+                "back": "Retour à la liste",
+                "save": "Enregistrer les modifications",
+                "export": "Exporter les données",
+                "resetPassword": "Envoyer un email de réinitialisation",
+                "fields": {
+                    "username": "Nom d'utilisateur",
+                    "email": "Email",
+                    "role": "Rôle",
+                    "enabled": "Compte actif",
+                    "acceptedTerms": "CGU acceptées",
+                    "id": "Identifiant",
+                    "createdAt": "Inscrit le",
+                    "updatedAt": "Modifié le",
+                    "roles": {
+                        "admin": "Administrateur",
+                        "user": "Utilisateur"
+                    }
+                }
+            }
+        }
+    },
+    "legal": {
+        "title": "Mentions légales",
+        "editor": {
+            "title": "Éditeur du site",
+            "label": "site édité à titre personnel",
+            "contact": "Contact"
+        },
+        "hosting": {
+            "title": "Hébergement",
+            "description": "Ce site est hébergé par OVH SAS — 2 rue Kellermann, 59100 Roubaix, France — RCS Roubaix-Tourcoing 424 761 419. Datacenter : Gravelines (59820), France."
+        },
+        "cookies": {
+            "title": "Cookies",
+            "intro": "Ce site utilise uniquement des cookies strictement nécessaires à son fonctionnement. Aucun cookie publicitaire ni de suivi individuel n'est déposé.",
+            "table": {
+                "name": "Nom",
+                "purpose": "Finalité",
+                "duration": "Durée"
+            },
+            "session": "Maintien de la session utilisateur (connexion).",
+            "csrf": "Protection contre les attaques CSRF (sécurité des formulaires).",
+            "sessionDuration": "Durée de la session"
+        },
+        "data": {
+            "title": "Données personnelles",
+            "visitors": "Les visiteurs non connectés ne font l'objet d'aucune collecte de données personnelles.",
+            "members": "Les membres inscrits fournissent une adresse e-mail et un nom d'utilisateur, utilisés uniquement pour la connexion à leur compte. Ces données ne sont pas partagées avec des tiers.",
+            "basis": "Base légale du traitement : exécution du contrat (art. 6(1)(b) RGPD) pour la fourniture du service.",
+            "retention": "Les données sont conservées jusqu'à la suppression du compte. Les comptes inactifs depuis 3 ans (aucune connexion) font l'objet d'un email de prévention, puis sont supprimés 30 jours après si aucune connexion n'a eu lieu entre-temps.",
+            "rights": "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression, de portabilité, d'opposition et de limitation du traitement de vos données. Pour exercer ces droits, contactez-nous à l'adresse : ",
+            "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (www.cnil.fr)."
+        }
+    },
+    "simulator": {
+        "pageTitle": "Simulateur de gouvernance",
+        "description": "Simulez l'impact de n'importe quelle réforme sur la France, mois par mois.",
+        "new": "Nouvelle simulation",
+        "deleteConfirm": "Supprimer cette simulation ?",
+        "startedIn": "Démarré en",
+        "currentMonth": "Mois actuel",
+        "nextMonth": "Mois suivant",
+        "goToCurrentMonth": "Mois actuel",
+        "empty": "Aucune simulation. Crée-en une pour commencer.",
+        "create": {
+            "title": "Créer une simulation",
+            "name": "Nom",
+            "namePlaceholder": "Ex : Programme économique 2026",
+            "startMonth": "Mois de départ (YYYY-MM)",
+            "context": "Contexte initial (optionnel)",
+            "contextPlaceholder": "Décris un contexte particulier : crise économique, gouvernement de droite, pression internationale...",
+            "cancel": "Annuler",
+            "submit": "Créer"
+        },
+        "status": {
+            "active": "En cours",
+            "ended": "Terminée",
+            "lost": "Perdue"
+        },
+        "indicators": {
+            "popularity": "Popularité",
+            "institutional_trust": "Confiance institutions",
+            "diplomatic_influence": "Influence diplomatique",
+            "gdp_growth": "Croissance PIB",
+            "unemployment": "Chômage",
+            "inflation": "Inflation",
+            "purchasing_power": "Pouvoir d'achat",
+            "trade_balance": "Balance commerciale",
+            "deficit_pct_gdp": "Déficit / PIB",
+            "debt_pct_gdp": "Dette / PIB",
+            "sovereign_spread": "Spread OAT/Bund",
+            "social_tension": "Tension sociale",
+            "security_index": "Sécurité publique",
+            "business_confidence": "Confiance entreprises",
+            "consumer_confidence": "Confiance ménages",
+            "energy_independence": "Indépendance énergétique",
+            "inequality_index": "Égalité sociale",
+            "healthcare_quality": "Qualité santé",
+            "education_index": "Éducation",
+            "housing_affordability": "Accès au logement"
+        },
+        "chronicle": "Chronique du mois",
+        "events": {
+            "title": "Événements notables",
+            "types": {
+                "economic": "Économie",
+                "political": "Politique",
+                "social": "Social",
+                "international": "International",
+                "environmental": "Environnement"
+            }
+        },
+        "measures": {
+            "planned": "Mesures planifiées",
+            "willBeProcessed": "traitées au mois suivant",
+            "announced": "Mesures annoncées ce mois",
+            "none": "Aucune mesure ce mois-ci.",
+            "cancel": "Annuler",
+            "validate": "Valider",
+            "add": "Ajouter",
+            "importFile": "Importer un fichier",
+            "placeholder": "Annonce une réforme, une loi, une mesure..."
+        },
+        "pendingEvent": {
+            "title": "Situation nécessitant votre attention",
+            "advisorLabel": "Conseiller d'État",
+            "responsePlaceholder": "Votre réponse (optionnelle)...",
+            "respond": "Planifier la réponse",
+            "skip": "Passer"
+        },
+        "advisor": {
+            "title": "Conseiller d'État",
+            "empty": "Posez une question ou demandez des recommandations.",
+            "recommendations": "Recommandations",
+            "risks": "Risques à venir",
+            "balance": "Bilan des décisions",
+            "placeholder": "Posez votre question au conseiller...",
+            "recommendationsPrompt": "Analyse la situation actuelle et donne-moi tes recommandations prioritaires pour les prochains mois.",
+            "risksPrompt": "Quels sont les principaux risques pour les 3 prochains mois ? Cite des exemples concrets.",
+            "balancePrompt": "Évalue l'impact des décisions passées sur les indicateurs actuels. Qu'est-ce qui a bien fonctionné et qu'est-ce qui a échoué ?"
+        }
+    }
+}
