@@ -26,6 +26,7 @@ export default defineConfig({
             '~/': `${import.meta.dirname}/inertia/`,
             '@generated': `${import.meta.dirname}/.adonisjs/client/`,
             '@': path.resolve(__dirname, './src'),
+            '#types/': `${import.meta.dirname}/app/types/`,
         },
     },
     server: {

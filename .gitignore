@@ -5,6 +5,21 @@ tmp/*
 !tmp/.gitkeep
 .pnpm-store
 
+# Compiled output of backend TypeScript sources (outDir is ./build; these
+# should never be committed alongside their .ts source)
+/adonisrc.js
+/adonisrc.d.ts
+/app/**/*.js
+/app/**/*.d.ts
+/config/**/*.js
+/config/**/*.d.ts
+/database/**/*.js
+/database/**/*.d.ts
+/providers/**/*.js
+/providers/**/*.d.ts
+/start/**/*.js
+/start/**/*.d.ts
+
 # Secrets
 .env
 .env.local
