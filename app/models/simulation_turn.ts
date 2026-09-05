@@ -27,6 +27,7 @@ export type SimulationIndicators = {
 };
 
 export type PendingEvent = {
+    id: string;
     title: string;
     description: string;
     type: 'economic' | 'political' | 'social' | 'international' | 'environmental';
@@ -73,10 +74,10 @@ export default class SimulationTurn extends BaseModel {
     declare aiContext: Record<string, unknown> | null;
 
     @column({
-        prepare: (v) => (v ? JSON.stringify(v) : null),
+        prepare: (v) => JSON.stringify(v),
         consume: (v) => (typeof v === 'string' ? JSON.parse(v) : v),
     })
-    declare pendingEvent: PendingEvent | null;
+    declare pendingEvents: PendingEvent[];
 
     @column.dateTime({ autoCreate: true })
     declare createdAt: DateTime;

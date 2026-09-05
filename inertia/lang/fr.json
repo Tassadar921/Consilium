@@ -305,7 +305,11 @@
             "validate": "Valider",
             "add": "Ajouter",
             "importFile": "Importer un fichier",
-            "placeholder": "Annonce une réforme, une loi, une mesure..."
+            "placeholder": "Annonce une réforme, une loi, une mesure...",
+            "effectiveMonth": "Entrée en vigueur",
+            "effectiveMonthHint": "Laisser vide pour une application immédiate",
+            "effectiveMonthPending": "Entrera en vigueur en {month}",
+            "effectiveMonthSince": "En vigueur depuis {month}"
         },
         "pendingEvent": {
             "title": "Situation nécessitant votre attention",

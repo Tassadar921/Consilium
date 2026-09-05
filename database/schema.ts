@@ -8,7 +8,7 @@ import { BaseModel, column } from '@adonisjs/lucid/orm';
 import { DateTime } from 'luxon';
 
 export class SimulationAnnouncementSchema extends BaseModel {
-    static $columns = ['aiContext', 'announcedAtMonth', 'createdAt', 'id', 'immediateReaction', 'reactionIndicators', 'simulationId', 'status', 'text', 'updatedAt'] as const;
+    static $columns = ['aiContext', 'announcedAtMonth', 'createdAt', 'effectiveMonth', 'id', 'immediateReaction', 'reactionIndicators', 'simulationId', 'status', 'text', 'updatedAt'] as const;
     $columns = SimulationAnnouncementSchema.$columns;
     @column()
     declare aiContext: any | null;
@@ -16,6 +16,8 @@ export class SimulationAnnouncementSchema extends BaseModel {
     declare announcedAtMonth: string;
     @column.dateTime({ autoCreate: true })
     declare createdAt: DateTime;
+    @column()
+    declare effectiveMonth: string | null;
     @column({ isPrimary: true })
     declare id: string;
     @column()
@@ -33,7 +35,7 @@ export class SimulationAnnouncementSchema extends BaseModel {
 }
 
 export class SimulationTurnSchema extends BaseModel {
-    static $columns = ['aiContext', 'createdAt', 'events', 'id', 'indicators', 'month', 'narrative', 'pendingEvent', 'simulationId', 'updatedAt'] as const;
+    static $columns = ['aiContext', 'createdAt', 'events', 'id', 'indicators', 'month', 'narrative', 'pendingEvents', 'simulationId', 'updatedAt'] as const;
     $columns = SimulationTurnSchema.$columns;
     @column()
     declare aiContext: any | null;
@@ -50,7 +52,7 @@ export class SimulationTurnSchema extends BaseModel {
     @column()
     declare narrative: string;
     @column()
-    declare pendingEvent: any | null;
+    declare pendingEvents: any;
     @column()
     declare simulationId: string;
     @column.dateTime({ autoCreate: true, autoUpdate: true })

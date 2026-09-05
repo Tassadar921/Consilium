@@ -19,6 +19,8 @@ tmp/*
 /providers/**/*.d.ts
 /start/**/*.js
 /start/**/*.d.ts
+/inertia/**/*.js
+/inertia/**/*.d.ts
 
 # Secrets
 .env

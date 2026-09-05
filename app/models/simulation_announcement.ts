@@ -27,6 +27,9 @@ export default class SimulationAnnouncement extends BaseModel {
     declare announcedAtMonth: string;
 
     @column()
+    declare effectiveMonth: string | null;
+
+    @column()
     declare text: string;
 
     @column()

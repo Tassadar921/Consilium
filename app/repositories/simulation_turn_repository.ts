@@ -14,12 +14,20 @@ export default class SimulationTurnRepository extends BaseRepository<typeof Simu
         return SimulationTurn.query().where('simulation_id', simulationId).where('month', month).first();
     }
 
-    async clearPendingEvent(turnId: string, response: string | null, existingAiContext: Record<string, unknown> | null): Promise<void> {
-        await SimulationTurn.query()
-            .where('id', turnId)
-            .update({
-                pending_event: null,
-                ai_context: JSON.stringify({ ...(existingAiContext ?? {}), pendingEventOutcome: { response } }),
-            });
+    async resolvePendingEvent(turn: SimulationTurn, eventId: string, response: string | null): Promise<{ title: string } | null> {
+        const event = turn.pendingEvents.find((e) => e.id === eventId);
+        if (!event) return null;
+
+        turn.pendingEvents = turn.pendingEvents.filter((e) => e.id !== eventId);
+        turn.aiContext = {
+            ...(turn.aiContext ?? {}),
+            pendingEventOutcomes: {
+                ...((turn.aiContext?.pendingEventOutcomes as Record<string, unknown>) ?? {}),
+                [eventId]: { title: event.title, response },
+            },
+        };
+        await turn.save();
+
+        return { title: event.title };
     }
 }

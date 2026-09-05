@@ -42,12 +42,14 @@ interface SimulationTurn {
 interface SimulationAnnouncement {
     id: string;
     announcedAtMonth: string;
+    effectiveMonth: string | null;
     text: string;
     status: 'pending' | 'processed';
     eventTitle: string | null;
 }
 
 type PendingEvent = {
+    id: string;
     title: string;
     description: string;
     type: 'economic' | 'political' | 'social' | 'international' | 'environmental';
@@ -116,16 +118,18 @@ const props = defineProps<{
     announcements: {
         id: string;
         announcedAtMonth: string;
+        effectiveMonth: string | null;
         text: string;
         status: 'pending' | 'processed';
         eventTitle: string | null;
     }[];
-    pendingEvent: {
+    pendingEvents: {
+        id: string;
         title: string;
         description: string;
         type: 'economic' | 'political' | 'social' | 'international' | 'environmental';
         advisorBrief: string;
-    } | null;
+    }[];
     currentTurnId: string | null;
 }>();
 
@@ -136,6 +140,13 @@ const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juill
 function formatMonth(m: string) {
     const [y, mo] = m.split('-');
     return `${MONTHS_FR[parseInt(mo) - 1] ?? mo} ${y}`;
+}
+
+function effectiveMonthLabel(ann: SimulationAnnouncement): string | null {
+    if (!ann.effectiveMonth || ann.effectiveMonth === ann.announcedAtMonth) return null;
+    return ann.status === 'pending'
+        ? t('simulator.measures.effectiveMonthPending', { month: formatMonth(ann.effectiveMonth) })
+        : t('simulator.measures.effectiveMonthSince', { month: formatMonth(ann.effectiveMonth) });
 }
 
 const INDICATORS_CONFIG: { key: keyof SimulationIndicators; goodDirection: 'up' | 'down'; format: (v: number) => string }[] = [
@@ -194,17 +205,19 @@ function deltaColor(key: keyof SimulationIndicators, delta: number | null): stri
 
 const selectedTurn = ref<SimulationTurn | null>(null);
 const announcementText = ref('');
+const announcementEffectiveMonth = ref('');
 const isSaving = ref(false);
 const isUploading = ref(false);
 const isAdvancing = ref(false);
-const isRespondingEvent = ref(false);
+const respondingEventId = ref<string | null>(null);
 const announceError = ref('');
 const uploadError = ref('');
-const pendingEvent = ref<PendingEvent | null>(props.pendingEvent);
-const pendingEventResponse = ref('');
+const pendingEvents = ref<PendingEvent[]>([...props.pendingEvents]);
+const pendingEventResponses = ref<Record<string, string>>({});
 const advanceError = ref('');
 const editingId = ref<string | null>(null);
 const editingText = ref('');
+const editingEffectiveMonth = ref('');
 const fileInput = ref<HTMLInputElement | null>(null);
 
 function csrfToken(): string {
@@ -238,7 +251,7 @@ async function uploadFile(e: Event) {
         if (!res.ok) {
             uploadError.value = json.error ?? `Erreur ${res.status}`;
         } else {
-            announcements.value.push({ id: json.id, text: json.text, announcedAtMonth: json.announcedAtMonth, status: 'pending', eventTitle: null });
+            announcements.value.push({ id: json.id, text: json.text, announcedAtMonth: json.announcedAtMonth, effectiveMonth: null, status: 'pending', eventTitle: null });
         }
     } catch {
         uploadError.value = "Erreur réseau lors de l'upload";
@@ -254,14 +267,15 @@ async function announce() {
     const [data, error] = await client
         .request('simulator.announce', {
             params: { id: props.simulation.id },
-            body: { text: announcementText.value },
+            body: { text: announcementText.value, effectiveMonth: announcementEffectiveMonth.value || undefined },
         })
         .safe();
     if (error) {
         announceError.value = String((error.response as any)?.error ?? error.message ?? `Erreur ${error.status}`);
     } else {
-        announcements.value.push({ id: data.id, text: data.text, announcedAtMonth: data.announcedAtMonth, status: 'pending', eventTitle: null });
+        announcements.value.push({ id: data.id, text: data.text, announcedAtMonth: data.announcedAtMonth, effectiveMonth: data.effectiveMonth ?? null, status: 'pending', eventTitle: null });
         announcementText.value = '';
+        announcementEffectiveMonth.value = '';
     }
     isSaving.value = false;
 }
@@ -269,11 +283,13 @@ async function announce() {
 function startEdit(ann: SimulationAnnouncement) {
     editingId.value = ann.id;
     editingText.value = ann.text;
+    editingEffectiveMonth.value = ann.effectiveMonth ?? '';
 }
 
 function cancelEdit() {
     editingId.value = null;
     editingText.value = '';
+    editingEffectiveMonth.value = '';
 }
 
 async function saveEdit() {
@@ -282,12 +298,15 @@ async function saveEdit() {
     const [data, error] = await client
         .request('simulator.updateAnnouncement', {
             params: { id: props.simulation.id, announcementId: id },
-            body: { text: editingText.value },
+            body: { text: editingText.value, effectiveMonth: editingEffectiveMonth.value || undefined },
         })
         .safe();
     if (!error) {
         const ann = announcements.value.find((a) => a.id === id);
-        if (ann) ann.text = data.text;
+        if (ann) {
+            ann.text = data.text;
+            ann.effectiveMonth = data.effectiveMonth ?? null;
+        }
         cancelEdit();
     }
 }
@@ -401,36 +420,38 @@ async function nextMonth() {
         });
         indicators.value = { ...data.indicators };
         props.simulation.currentMonth = data.month;
-        announcements.value = announcements.value.map((a) => (a.status === 'pending' ? { ...a, status: 'processed' } : a));
-        pendingEvent.value = data.pendingEvent ?? null;
-        pendingEventResponse.value = '';
+        announcements.value = announcements.value.map((a) => (a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= data.month) ? { ...a, status: 'processed' } : a));
+        pendingEvents.value = data.pendingEvents ?? [];
+        pendingEventResponses.value = {};
     }
     isAdvancing.value = false;
 }
 
-async function respondEvent(skip: boolean) {
-    if (isRespondingEvent.value) return;
-    isRespondingEvent.value = true;
-    const response = skip ? '' : pendingEventResponse.value.trim();
-    const eventTitle = pendingEvent.value?.title ?? '';
+async function respondEvent(eventId: string, skip: boolean) {
+    if (respondingEventId.value) return;
+    respondingEventId.value = eventId;
+    const response = skip ? '' : (pendingEventResponses.value[eventId] ?? '').trim();
+    const event = pendingEvents.value.find((e) => e.id === eventId);
+    const eventTitle = event?.title ?? '';
     const [data] = await client
         .request('simulator.respondEvent', {
             params: { id: props.simulation.id },
-            body: { response },
+            body: { eventId, response },
         })
         .safe();
     if (!skip && response && data?.announcementId) {
         announcements.value.push({
             id: data.announcementId,
             announcedAtMonth: props.simulation.currentMonth,
+            effectiveMonth: null,
             text: response,
             status: 'pending',
             eventTitle,
         });
     }
-    pendingEvent.value = null;
-    pendingEventResponse.value = '';
-    isRespondingEvent.value = false;
+    pendingEvents.value = pendingEvents.value.filter((e) => e.id !== eventId);
+    delete pendingEventResponses.value[eventId];
+    respondingEventId.value = null;
 }
 
 const EVENT_TYPE_COLORS: Record<string, string> = {
@@ -487,37 +508,39 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 {{ advanceError }}
             </p>
 
-            <!-- Pending event panel -->
-            <div v-if="pendingEvent && !selectedTurn" class="rounded-xl border-2 border-amber-400/60 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-3">
-                <div class="flex items-start gap-3">
-                    <AlertCircle class="size-4 text-amber-500 mt-0.5 shrink-0" />
-                    <div class="flex-1 min-w-0 space-y-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="text-xs font-medium text-muted-foreground uppercase tracking-wide">{{ $t('simulator.pendingEvent.title') }}</span>
-                            <span :class="`text-xs px-1.5 py-0.5 rounded border font-medium ${EVENT_TYPE_COLORS[pendingEvent.type] ?? ''}`">
-                                {{ $t(`simulator.events.types.${pendingEvent.type}`) }}
-                            </span>
+            <!-- Pending event panels (several can be active the same month) -->
+            <div v-if="pendingEvents.length && !selectedTurn" class="space-y-3">
+                <div v-for="event in pendingEvents" :key="event.id" class="rounded-xl border-2 border-amber-400/60 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-3">
+                    <div class="flex items-start gap-3">
+                        <AlertCircle class="size-4 text-amber-500 mt-0.5 shrink-0" />
+                        <div class="flex-1 min-w-0 space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-medium text-muted-foreground uppercase tracking-wide">{{ $t('simulator.pendingEvent.title') }}</span>
+                                <span :class="`text-xs px-1.5 py-0.5 rounded border font-medium ${EVENT_TYPE_COLORS[event.type] ?? ''}`">
+                                    {{ $t(`simulator.events.types.${event.type}`) }}
+                                </span>
+                            </div>
+                            <p class="text-sm font-semibold">{{ event.title }}</p>
+                            <p class="text-sm text-muted-foreground">{{ event.description }}</p>
                         </div>
-                        <p class="text-sm font-semibold">{{ pendingEvent.title }}</p>
-                        <p class="text-sm text-muted-foreground">{{ pendingEvent.description }}</p>
                     </div>
-                </div>
-                <div class="rounded-lg bg-card border px-3 py-2 flex gap-2">
-                    <Bot class="size-4 text-muted-foreground shrink-0 mt-0.5" />
-                    <div>
-                        <span class="text-xs font-medium text-muted-foreground">{{ $t('simulator.pendingEvent.advisorLabel') }} —</span>
-                        <span class="text-sm italic text-foreground/80">{{ pendingEvent.advisorBrief }}</span>
+                    <div class="rounded-lg bg-card border px-3 py-2 flex gap-2">
+                        <Bot class="size-4 text-muted-foreground shrink-0 mt-0.5" />
+                        <div>
+                            <span class="text-xs font-medium text-muted-foreground">{{ $t('simulator.pendingEvent.advisorLabel') }} —</span>
+                            <span class="text-sm italic text-foreground/80">{{ event.advisorBrief }}</span>
+                        </div>
                     </div>
-                </div>
-                <Textarea v-model="pendingEventResponse" :placeholder="$t('simulator.pendingEvent.responsePlaceholder')" rows="2" class="resize-none text-sm" />
-                <div class="flex justify-end gap-2">
-                    <Button variant="ghost" size="sm" :disabled="isRespondingEvent" @click="respondEvent(true)">
-                        {{ $t('simulator.pendingEvent.skip') }}
-                    </Button>
-                    <Button size="sm" :disabled="isRespondingEvent || !pendingEventResponse.trim()" @click="respondEvent(false)">
-                        <Loader2 v-if="isRespondingEvent" class="size-4 mr-1.5 animate-spin" />
-                        {{ $t('simulator.pendingEvent.respond') }}
-                    </Button>
+                    <Textarea v-model="pendingEventResponses[event.id]" :placeholder="$t('simulator.pendingEvent.responsePlaceholder')" rows="2" class="resize-none text-sm" />
+                    <div class="flex justify-end gap-2">
+                        <Button variant="ghost" size="sm" :disabled="respondingEventId === event.id" @click="respondEvent(event.id, true)">
+                            {{ $t('simulator.pendingEvent.skip') }}
+                        </Button>
+                        <Button size="sm" :disabled="respondingEventId === event.id || !(pendingEventResponses[event.id] ?? '').trim()" @click="respondEvent(event.id, false)">
+                            <Loader2 v-if="respondingEventId === event.id" class="size-4 mr-1.5 animate-spin" />
+                            {{ $t('simulator.pendingEvent.respond') }}
+                        </Button>
+                    </div>
                 </div>
             </div>
 
@@ -572,6 +595,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                             <Bot class="size-3" />
                             {{ ann.eventTitle }}
                         </p>
+                        <p v-if="effectiveMonthLabel(ann)" class="text-xs text-muted-foreground font-medium mb-1">{{ effectiveMonthLabel(ann) }}</p>
                         <p class="text-sm leading-relaxed">{{ ann.text }}</p>
                     </div>
                 </div>
@@ -589,6 +613,10 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 <div v-for="ann in currentAnnouncements" :key="ann.id" class="rounded-lg border bg-card p-3">
                     <template v-if="editingId === ann.id">
                         <Textarea v-model="editingText" rows="2" class="resize-none text-sm mb-2" />
+                        <div class="flex items-center gap-2 mb-2">
+                            <label class="text-xs text-muted-foreground shrink-0">{{ $t('simulator.measures.effectiveMonth') }}</label>
+                            <input v-model="editingEffectiveMonth" type="month" :min="simulation.currentMonth" class="h-8 rounded-md border bg-background px-2 text-xs" />
+                        </div>
                         <div class="flex gap-2 justify-end">
                             <Button size="sm" variant="ghost" @click="cancelEdit">
                                 <X class="size-3.5 mr-1" />
@@ -605,6 +633,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                             <Bot class="size-3" />
                             {{ ann.eventTitle }}
                         </p>
+                        <p v-if="effectiveMonthLabel(ann)" class="text-xs text-muted-foreground font-medium mb-1">{{ effectiveMonthLabel(ann) }}</p>
                         <div class="flex items-start gap-2">
                             <p class="flex-1 text-sm leading-relaxed">{{ ann.text }}</p>
                             <div class="flex gap-1 shrink-0">
@@ -617,6 +646,11 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
 
                 <div class="rounded-lg border border-dashed bg-card p-3 space-y-2">
                     <Textarea v-model="announcementText" :placeholder="$t('simulator.measures.placeholder')" rows="5" class="resize-none" />
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs text-muted-foreground shrink-0">{{ $t('simulator.measures.effectiveMonth') }}</label>
+                        <input v-model="announcementEffectiveMonth" type="month" :min="simulation.currentMonth" class="h-8 rounded-md border bg-background px-2 text-xs" />
+                        <span class="text-xs text-muted-foreground">{{ $t('simulator.measures.effectiveMonthHint') }}</span>
+                    </div>
                     <p v-if="announceError" class="text-xs text-red-500 flex items-center gap-1">
                         <AlertCircle class="size-3" />
                         {{ announceError }}
@@ -648,6 +682,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 <h3 class="text-sm font-medium">{{ $t('simulator.measures.announced') }}</h3>
                 <p v-if="!announcements.filter((a) => a.announcedAtMonth === selectedTurn?.month).length" class="text-sm text-muted-foreground">{{ $t('simulator.measures.none') }}</p>
                 <div v-for="ann in announcements.filter((a) => a.announcedAtMonth === selectedTurn?.month)" :key="ann.id" class="rounded-lg border bg-card p-3">
+                    <p v-if="effectiveMonthLabel(ann)" class="text-xs text-muted-foreground font-medium mb-1">{{ effectiveMonthLabel(ann) }}</p>
                     <p class="text-sm leading-relaxed">{{ ann.text }}</p>
                 </div>
             </div>

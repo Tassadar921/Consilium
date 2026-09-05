@@ -8,8 +8,13 @@ export const createSimulationValidator = vine.create({
 
 export const announceValidator = vine.create({
     text: vine.string().trim().minLength(1),
+    effectiveMonth: vine
+        .string()
+        .regex(/^\d{4}-\d{2}$/)
+        .optional(),
 });
 
 export const respondEventValidator = vine.create({
+    eventId: vine.string().trim().minLength(1),
     response: vine.string().trim().optional(),
 });

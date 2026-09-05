@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import env from '#start/env';
 import type { SimulationIndicators, SimulationEvent, PendingEvent } from '#models/simulation_turn';
@@ -10,7 +11,7 @@ export type AdvanceMonthResult = {
     narrative: string;
     events: SimulationEvent[];
     aiContext: Record<string, unknown>;
-    pendingEvent: PendingEvent | null;
+    pendingEvents: PendingEvent[];
 };
 
 const INDICATORS_SCHEMA = {
@@ -90,26 +91,42 @@ export default class SimulatorService {
         }
     }
 
-    async advanceMonth(
-        simulation: Simulation,
-        currentTurn: SimulationTurn,
-        nextMonth: string,
-        allTurns: SimulationTurn[],
-        pendingAnnouncements: SimulationAnnouncement[]
-    ): Promise<AdvanceMonthResult> {
+    async advanceMonth(simulation: Simulation, currentTurn: SimulationTurn, nextMonth: string, allTurns: SimulationTurn[], allAnnouncements: SimulationAnnouncement[]): Promise<AdvanceMonthResult> {
         const systemPrompt = this.buildSystemPrompt(simulation);
         const indicatorsDescription = this.formatIndicators(currentTurn.indicators);
 
-        const pending = pendingAnnouncements.filter((a) => a.status === 'pending');
-        const processed = pendingAnnouncements.filter((a) => a.status === 'processed');
+        const pending = allAnnouncements.filter((a) => a.status === 'pending');
+        const processed = allAnnouncements.filter((a) => a.status === 'processed');
+        const duePending = pending.filter((a) => !a.effectiveMonth || a.effectiveMonth <= nextMonth);
+        const scheduledPending = pending.filter((a) => a.effectiveMonth && a.effectiveMonth > nextMonth);
 
         const processedText =
             processed.length > 0
-                ? `\nRéformes en vigueur (appliquées lors des mois précédents) :\n${processed.map((a, i) => `${i + 1}. [${this.formatMonth(a.announcedAtMonth)}, ${this.monthsDiff(a.announcedAtMonth, nextMonth)} mois d'application] ${a.text.substring(0, 800).trim()}`).join('\n')}`
+                ? `\nRéformes en vigueur (appliquées lors des mois précédents) :\n${processed
+                      .map((a, i) => {
+                          const since = a.effectiveMonth ?? a.announcedAtMonth;
+                          return `${i + 1}. [en vigueur depuis ${this.formatMonth(since)}, ${this.monthsDiff(since, nextMonth)} mois d'application] ${a.text.substring(0, 800).trim()}`;
+                      })
+                      .join('\n')}`
                 : '';
 
         const activeAnnouncementsText =
-            pending.length > 0 ? `\nNouvelles mesures appliquées ce mois :\n${pending.map((a, i) => `${i + 1}. ${a.text.substring(0, 800).trim()}`).join('\n')}` : '\nAucune nouvelle mesure ce mois.';
+            duePending.length > 0
+                ? `\nMesures qui entrent en vigueur ce mois-ci :\n${duePending
+                      .map((a, i) => {
+                          const delayed = a.effectiveMonth && a.announcedAtMonth !== a.effectiveMonth;
+                          const prefix = delayed ? `[annoncée en ${this.formatMonth(a.announcedAtMonth)}, prend effet ce mois comme prévu] ` : '';
+                          return `${i + 1}. ${prefix}${a.text.substring(0, 800).trim()}`;
+                      })
+                      .join('\n')}`
+                : "\nAucune mesure n'entre en vigueur ce mois-ci.";
+
+        const scheduledText =
+            scheduledPending.length > 0
+                ? `\nMesures déjà annoncées mais pas encore en vigueur (n'en tiens pas encore compte comme appliquées, mais des effets d'anticipation — marchés, opinion, acteurs concernés — sont possibles) :\n${scheduledPending
+                      .map((a, i) => `${i + 1}. [entrée en vigueur prévue en ${this.formatMonth(a.effectiveMonth!)}] ${a.text.substring(0, 800).trim()}`)
+                      .join('\n')}`
+                : '';
 
         const recentHistory =
             allTurns.length > 0
@@ -119,14 +136,19 @@ export default class SimulatorService {
                       .join('\n')}`
                 : '';
 
-        const previousEventText = (() => {
-            if (!currentTurn.pendingEvent) return '';
-            const outcome = currentTurn.aiContext?.pendingEventOutcome as { response: string | null } | undefined;
-            const response = outcome?.response?.trim();
-            if (response) {
-                return `\nRéponse gouvernementale à l'événement "${currentTurn.pendingEvent.title}" : ${response}`;
-            }
-            return `\nÉvénement survenu sans réponse gouvernementale : "${currentTurn.pendingEvent.title}" (${currentTurn.pendingEvent.description}). Le gouvernement n'a pris aucune décision — tiens-en compte dans les conséquences ce mois-ci.`;
+        const eventHistoryText = this.buildEventHistoryText(allTurns);
+
+        const previousEventsText = (() => {
+            const events = currentTurn.pendingEvents ?? [];
+            if (!events.length) return '';
+            const outcomes = (currentTurn.aiContext?.pendingEventOutcomes as Record<string, { title: string; response: string | null }> | undefined) ?? {};
+            return `\n${events
+                .map((event) => {
+                    const response = outcomes[event.id]?.response?.trim();
+                    if (response) return `Réponse gouvernementale à l'événement "${event.title}" : ${response}`;
+                    return `Événement survenu sans réponse gouvernementale : "${event.title}" (${event.description}). Le gouvernement n'a pris aucune décision — tiens-en compte dans les conséquences ce mois-ci.`;
+                })
+                .join('\n')}`;
         })();
 
         const userPrompt = `Nous sommes maintenant en ${this.formatMonth(nextMonth)}.
@@ -135,8 +157,10 @@ export default class SimulatorService {
 ${indicatorsDescription}
 ${processedText}
 ${activeAnnouncementsText}
-${previousEventText}
+${scheduledText}
+${previousEventsText}
 ${recentHistory}
+${eventHistoryText}
 
 Simule l'évolution de la France pour le mois de ${this.formatMonth(nextMonth)}. Tiens compte :
 - Des effets progressifs et cumulatifs de chaque mesure (certaines mettent du temps à produire leurs effets)
@@ -175,11 +199,11 @@ Réponds UNIQUEMENT avec un objet JSON valide, sans markdown, sans texte avant o
       "type": "economic|political|social|international|environmental"
     }
   ],
-  "pendingEvent": null
+  "pendingEvents": []
 }
 
-Les events doivent être entre 0 et 4, seulement s'il se passe quelque chose de notable.
-Le pendingEvent est null la plupart du temps. Quand un événement significatif justifie une réponse gouvernementale, remplace null par { "title": "...", "description": "...", "type": "economic|political|social|international|environmental", "advisorBrief": "Conseil du Conseiller d'État en 1-2 phrases max" }.`;
+Les events doivent être entre 0 et 4, seulement s'il se passe quelque chose de notable. Aucun ne doit reprendre un événement déjà listé dans "Événements déjà survenus" ci-dessus, ni relancer à l'identique une situation déjà résolue.
+Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient normalement 0 ou 1 élément ; 2 éléments simultanés doivent rester rares et seulement si le contexte le justifie clairement (crises multiples et indépendantes). Chaque élément a la forme { "title": "...", "description": "...", "type": "economic|political|social|international|environmental", "advisorBrief": "Conseil du Conseiller d'État en 1-2 phrases max" }.`;
 
         const aiContext = {
             systemPrompt,
@@ -202,14 +226,25 @@ Le pendingEvent est null la plupart du temps. Quand un événement significatif 
         if (content.type !== 'text') throw new Error('Unexpected response type from Claude');
 
         const parsed = this.parseJson(content.text);
+        const pendingEvents: PendingEvent[] = (parsed.pendingEvents ?? []).map((e: Omit<PendingEvent, 'id'>) => ({ id: randomUUID(), ...e }));
 
         return {
             indicators: parsed.indicators,
             narrative: parsed.narrative,
             events: parsed.events ?? [],
             aiContext,
-            pendingEvent: parsed.pendingEvent ?? null,
+            pendingEvents,
         };
+    }
+
+    private buildEventHistoryText(allTurns: SimulationTurn[]): string {
+        const titles: string[] = [];
+        for (const turn of allTurns) {
+            for (const event of turn.events ?? []) titles.push(event.title);
+            for (const event of turn.pendingEvents ?? []) titles.push(event.title);
+        }
+        if (!titles.length) return '';
+        return `\nÉvénements déjà survenus dans cette simulation (ne les répète jamais à l'identique ou quasi-identique, et ne relance pas une situation déjà résolue sans un développement narratif clairement nouveau) :\n${titles.map((t) => `- ${t}`).join('\n')}`;
     }
 
     private buildAdvisorSystemPrompt(simulation: Simulation, turns: SimulationTurn[], announcements: SimulationAnnouncement[]): string {
@@ -278,8 +313,12 @@ Principes fondamentaux :
 Événements imprévus :
 De ta propre initiative, environ 1 mois sur 3, introduis un événement inattendu indépendant des décisions du gouvernement. Cet événement doit émerger naturellement du contexte de la simulation : l'état des indicateurs, la période de l'année, la conjoncture internationale fictive, les tensions latentes identifiables dans l'historique. Il peut être positif ou négatif, de toute nature (économique, social, climatique, politique, international, technologique, culturel...). Il doit être spécifique et incarné — pas un événement générique, mais quelque chose qui s'inscrit dans la réalité de cette simulation particulière.
 
-Événement nécessitant une réponse du joueur (pendingEvent) :
-Environ 1 mois sur 3, si un événement significatif (imprévu ou découlant du contexte) justifie une décision gouvernementale directe, génère un "pendingEvent". Cet événement représente un défi ou une opportunité qui appelle une réponse concrète du chef du gouvernement. Il peut ou non coïncider avec un événement déjà dans la liste "events". Le champ "advisorBrief" doit être une recommandation directe du Conseiller d'État en 1-2 phrases maximum : ce qu'il suggère de faire et pourquoi, de façon dense et professionnelle. Les mois sans situation particulière retournent "pendingEvent": null.
+Non-répétition (règle impérative) : le message utilisateur te fournit la liste des événements déjà survenus dans cette simulation. N'en réintroduis jamais un à l'identique ou quasi-identique, et ne relance pas une situation déjà résolue (grève, crise, tension diplomatique...) sans un développement narratif clairement nouveau qui justifie sa réapparition. Chaque événement doit faire progresser l'histoire de la simulation, pas la boucler sur elle-même.
+
+Diversité de la conjoncture internationale : assure-toi qu'une part régulière des événements (environ 1 sur 3 en moyenne sur la durée de la simulation) relève de l'actualité internationale, sous des formes variées et non répétitives, par exemple : sommet international (G7, G20, Conseil européen, COP, sommet bilatéral), conflit armé ou guerre à l'étranger et ses répercussions sur la France (énergie, réfugiés, marchés, alliances militaires), visite diplomatique (chef d'État ou de gouvernement étranger en France, ou déplacement du gouvernement français à l'étranger), reconfiguration politique majeure dans un autre pays (chute de gouvernement, coup d'État, changement de régime, crise constitutionnelle), élection dans un pays dont le résultat affecte les intérêts français (Union européenne, États-Unis, pays producteurs d'énergie, partenaires commerciaux ou militaires majeurs), tensions ou accords commerciaux, sanctions internationales, crise financière ou monétaire étrangère, négociation ou rupture d'alliance. Varie les pays, les formes et les enjeux d'un événement à l'autre.
+
+Événements nécessitant une réponse du joueur (pendingEvents) :
+Environ 1 mois sur 3, si un événement significatif (imprévu ou découlant du contexte) justifie une décision gouvernementale directe, ajoute un élément au tableau "pendingEvents". Un événement de ce type représente un défi ou une opportunité qui appelle une réponse concrète du chef du gouvernement. Il peut ou non coïncider avec un événement déjà dans la liste "events". Le champ "advisorBrief" doit être une recommandation directe du Conseiller d'État en 1-2 phrases maximum : ce qu'il suggère de faire et pourquoi, de façon dense et professionnelle. Les mois sans situation particulière retournent un tableau vide. Il est possible, rarement, d'avoir deux pendingEvents indépendants le même mois si le contexte le justifie clairement (deux crises distinctes qui se chevauchent) — ce doit rester l'exception.
 
 Les indicateurs à suivre :
 ${Object.entries(INDICATORS_SCHEMA)

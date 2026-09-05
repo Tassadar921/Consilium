@@ -80,21 +80,23 @@ export default class SimulatorController {
             announcements: announcements.map((a) => ({
                 id: a.id,
                 announcedAtMonth: a.announcedAtMonth,
+                effectiveMonth: a.effectiveMonth,
                 text: a.text,
                 status: a.status,
                 eventTitle: (a.aiContext?.eventTitle as string | undefined) ?? null,
             })),
-            pendingEvent: currentTurn?.pendingEvent ?? null,
+            pendingEvents: currentTurn?.pendingEvents ?? [],
             currentTurnId: currentTurn?.id ?? null,
         });
     }
 
     public async announce({ request, response, simulation }: HttpContext) {
-        const { text } = await request.validateUsing(announceValidator);
+        const { text, effectiveMonth } = await request.validateUsing(announceValidator);
 
         const announcement = await this.announcementRepository.create({
             simulationId: simulation.id,
             announcedAtMonth: simulation.currentMonth,
+            effectiveMonth: effectiveMonth ?? null,
             text,
             status: 'pending',
         });
@@ -103,6 +105,7 @@ export default class SimulatorController {
             id: announcement.id,
             text: announcement.text,
             announcedAtMonth: announcement.announcedAtMonth,
+            effectiveMonth: announcement.effectiveMonth,
         });
     }
 
@@ -144,11 +147,12 @@ export default class SimulatorController {
         if (!announcement || announcement.simulationId !== simulation.id) return response.notFound();
         if (announcement.status !== 'pending') return response.badRequest({ error: 'Seules les annonces en attente peuvent être modifiées' });
 
-        const { text } = await request.validateUsing(announceValidator);
+        const { text, effectiveMonth } = await request.validateUsing(announceValidator);
         announcement.text = text;
+        announcement.effectiveMonth = effectiveMonth ?? null;
         await announcement.save();
 
-        return response.json({ id: announcement.id, text: announcement.text });
+        return response.json({ id: announcement.id, text: announcement.text, effectiveMonth: announcement.effectiveMonth });
     }
 
     public async destroyAnnouncement({ response, params, simulation }: HttpContext) {
@@ -165,7 +169,6 @@ export default class SimulatorController {
 
         const [turns, allAnnouncements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
 
-        const pendingAnnouncements = allAnnouncements.filter((a) => a.status === 'pending');
         const currentTurn = turns.find((t) => t.month === simulation.currentMonth);
         if (!currentTurn) return response.badRequest({ error: 'Aucun tour actif trouvé' });
 
@@ -185,13 +188,15 @@ export default class SimulatorController {
             narrative: result.narrative,
             events: result.events,
             aiContext: result.aiContext,
-            pendingEvent: result.pendingEvent,
+            pendingEvents: result.pendingEvents,
         });
+
+        const dueAnnouncements = allAnnouncements.filter((a) => a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= nextMonth));
 
         simulation.currentMonth = nextMonth;
         await Promise.all([
             simulation.save(),
-            ...pendingAnnouncements.map((a) => {
+            ...dueAnnouncements.map((a) => {
                 a.status = 'processed';
                 return a.save();
             }),
@@ -202,7 +207,7 @@ export default class SimulatorController {
             indicators: newTurn.indicators,
             narrative: newTurn.narrative,
             events: newTurn.events,
-            pendingEvent: newTurn.pendingEvent,
+            pendingEvents: newTurn.pendingEvents,
             currentTurnId: newTurn.id,
         });
     }
@@ -211,23 +216,21 @@ export default class SimulatorController {
         const currentTurn = await this.turnRepository.findForMonth(simulation.id, simulation.currentMonth);
         if (!currentTurn) return response.notFound();
 
-        const { response: responseText } = await request.validateUsing(respondEventValidator);
+        const { eventId, response: responseText } = await request.validateUsing(respondEventValidator);
         const text = (responseText ?? '').trim();
 
-        const eventTitle = (currentTurn.pendingEvent?.title as string | undefined) ?? null;
+        const resolved = await this.turnRepository.resolvePendingEvent(currentTurn, eventId, text || null);
+        if (!resolved) return response.notFound({ error: 'Événement introuvable ou déjà résolu' });
 
-        const [announcement] = await Promise.all([
-            text
-                ? this.announcementRepository.create({
-                      simulationId: simulation.id,
-                      announcedAtMonth: simulation.currentMonth,
-                      text,
-                      status: 'pending',
-                      aiContext: eventTitle ? { eventTitle } : null,
-                  })
-                : Promise.resolve(null),
-            this.turnRepository.clearPendingEvent(currentTurn.id, text || null, currentTurn.aiContext),
-        ]);
+        const announcement = text
+            ? await this.announcementRepository.create({
+                  simulationId: simulation.id,
+                  announcedAtMonth: simulation.currentMonth,
+                  text,
+                  status: 'pending',
+                  aiContext: { eventTitle: resolved.title },
+              })
+            : null;
 
         return response.json({ announcementId: announcement?.id ?? null });
     }
