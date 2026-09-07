@@ -4,3 +4,6 @@ dist
 build
 tmp
 .cache
+.env
+.env.*
+!.env.example

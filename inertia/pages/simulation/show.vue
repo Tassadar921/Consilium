@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { client } from '~/client';
 import { Button } from '~/components/ui/button';
 import { Textarea } from '~/components/ui/textarea';
+import MonthPicker from '~/components/month-picker.vue';
 import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown } from '@lucide/vue';
 import { marked } from 'marked';
 
@@ -205,7 +206,7 @@ function deltaColor(key: keyof SimulationIndicators, delta: number | null): stri
 
 const selectedTurn = ref<SimulationTurn | null>(null);
 const announcementText = ref('');
-const announcementEffectiveMonth = ref('');
+const announcementEffectiveMonth = ref<string | null>(null);
 const isSaving = ref(false);
 const isUploading = ref(false);
 const isAdvancing = ref(false);
@@ -217,7 +218,7 @@ const pendingEventResponses = ref<Record<string, string>>({});
 const advanceError = ref('');
 const editingId = ref<string | null>(null);
 const editingText = ref('');
-const editingEffectiveMonth = ref('');
+const editingEffectiveMonth = ref<string | null>(null);
 const fileInput = ref<HTMLInputElement | null>(null);
 
 function csrfToken(): string {
@@ -267,7 +268,7 @@ async function announce() {
     const [data, error] = await client
         .request('simulator.announce', {
             params: { id: props.simulation.id },
-            body: { text: announcementText.value, effectiveMonth: announcementEffectiveMonth.value || undefined },
+            body: { text: announcementText.value, effectiveMonth: announcementEffectiveMonth.value ?? undefined },
         })
         .safe();
     if (error) {
@@ -275,7 +276,7 @@ async function announce() {
     } else {
         announcements.value.push({ id: data.id, text: data.text, announcedAtMonth: data.announcedAtMonth, effectiveMonth: data.effectiveMonth ?? null, status: 'pending', eventTitle: null });
         announcementText.value = '';
-        announcementEffectiveMonth.value = '';
+        announcementEffectiveMonth.value = null;
     }
     isSaving.value = false;
 }
@@ -283,13 +284,13 @@ async function announce() {
 function startEdit(ann: SimulationAnnouncement) {
     editingId.value = ann.id;
     editingText.value = ann.text;
-    editingEffectiveMonth.value = ann.effectiveMonth ?? '';
+    editingEffectiveMonth.value = ann.effectiveMonth ?? null;
 }
 
 function cancelEdit() {
     editingId.value = null;
     editingText.value = '';
-    editingEffectiveMonth.value = '';
+    editingEffectiveMonth.value = null;
 }
 
 async function saveEdit() {
@@ -298,7 +299,7 @@ async function saveEdit() {
     const [data, error] = await client
         .request('simulator.updateAnnouncement', {
             params: { id: props.simulation.id, announcementId: id },
-            body: { text: editingText.value, effectiveMonth: editingEffectiveMonth.value || undefined },
+            body: { text: editingText.value, effectiveMonth: editingEffectiveMonth.value ?? undefined },
         })
         .safe();
     if (!error) {
@@ -615,7 +616,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                         <Textarea v-model="editingText" rows="2" class="resize-none text-sm mb-2" />
                         <div class="flex items-center gap-2 mb-2">
                             <label class="text-xs text-muted-foreground shrink-0">{{ $t('simulator.measures.effectiveMonth') }}</label>
-                            <input v-model="editingEffectiveMonth" type="month" :min="simulation.currentMonth" class="h-8 rounded-md border bg-background px-2 text-xs" />
+                            <MonthPicker v-model="editingEffectiveMonth" :min="simulation.currentMonth" />
                         </div>
                         <div class="flex gap-2 justify-end">
                             <Button size="sm" variant="ghost" @click="cancelEdit">
@@ -648,7 +649,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                     <Textarea v-model="announcementText" :placeholder="$t('simulator.measures.placeholder')" rows="5" class="resize-none" />
                     <div class="flex items-center gap-2">
                         <label class="text-xs text-muted-foreground shrink-0">{{ $t('simulator.measures.effectiveMonth') }}</label>
-                        <input v-model="announcementEffectiveMonth" type="month" :min="simulation.currentMonth" class="h-8 rounded-md border bg-background px-2 text-xs" />
+                        <MonthPicker v-model="announcementEffectiveMonth" :min="simulation.currentMonth" />
                         <span class="text-xs text-muted-foreground">{{ $t('simulator.measures.effectiveMonthHint') }}</span>
                     </div>
                     <p v-if="announceError" class="text-xs text-red-500 flex items-center gap-1">
