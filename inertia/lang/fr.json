@@ -350,7 +350,10 @@
         },
         "credits": {
             "exhaustedTitle": "Votre solde de crédits est épuisé",
-            "exhaustedBody": "Solde actuel : {balance} crédits. Rechargez votre compte pour poursuivre votre mandat : votre partie est sauvegardée et vous attend."
+            "exhaustedBody": "Solde actuel : {balance} crédits. Chaque jour, votre solde est remonté gratuitement à {floor} crédits : revenez demain, ou rechargez votre compte pour continuer dès maintenant. Votre partie est sauvegardée.",
+            "amount": "{n} crédit | {n} crédit | {n} crédits",
+            "charged": "Mois simulé : −{amount}",
+            "advisorEstimate": "Environ {amount} par question (le coût augmente avec la longueur de la partie)."
         }
     }
 }

@@ -43,6 +43,15 @@ const creditsConfig = {
     /** Durée de conservation de l'empreinte d'email d'un bonus attribué (empêche de le toucher à nouveau en recréant un compte). */
     signupBonusEmailRetentionYears: 3,
 
+    /**
+     * Recharge quotidienne gratuite : une fois par jour, un solde inférieur au plancher y est remonté
+     * (une éventuelle dette d'une action est donc effacée). 15 crédits ≈ un tour de jeu.
+     */
+    dailyRefill: {
+        floor: 15,
+        timezone: 'Europe/Paris',
+    },
+
     /** Durée de vie maximale (secondes) du verrou « une action IA à la fois » par joueur. */
     actionLockTtlSeconds: 300,
 

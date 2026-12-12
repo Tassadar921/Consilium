@@ -96,7 +96,8 @@ export default class SimulatorService {
         const stream = this.client.messages.stream({
             model: env.get('ANTHROPIC_MODEL'),
             max_tokens: 2048,
-            system: systemPrompt,
+            // Le prompt système contient tout l'historique et reste identique entre les questions d'un même mois : mis en cache, il est relu à 10 % du prix.
+            system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }],
             messages,
         });
 
@@ -239,7 +240,8 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             model: env.get('ANTHROPIC_MODEL'),
             max_tokens: 4096,
             messages: [{ role: 'user', content: userPrompt }],
-            system: systemPrompt,
+            // Stable d'un tour à l'autre pour une même partie : mis en cache entre deux tours rapprochés (TTL 5 min).
+            system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }],
         });
 
         const content = message.content[0];

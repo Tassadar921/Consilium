@@ -4,6 +4,8 @@ import SimulationTurnRepository from '#repositories/simulation_turn_repository';
 import SimulationAnnouncementRepository from '#repositories/simulation_announcement_repository';
 import SimulatorService, { ClaudeResponseError } from '#services/simulator_service';
 import CreditService from '#services/credit_service';
+import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
+import creditsConfig from '#config/credits';
 import AiActionEnum from '#types/enum/ai_action_enum';
 import logger from '@adonisjs/core/services/logger';
 import { extractDocumentText } from '#services/document_extractor_service';
@@ -15,7 +17,8 @@ export default class SimulatorController {
         private readonly turnRepository: SimulationTurnRepository = new SimulationTurnRepository(),
         private readonly announcementRepository: SimulationAnnouncementRepository = new SimulationAnnouncementRepository(),
         private readonly simulatorService: SimulatorService = new SimulatorService(),
-        private readonly creditService: CreditService = new CreditService()
+        private readonly creditService: CreditService = new CreditService(),
+        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository()
     ) {}
 
     public async index({ inertia, auth }: HttpContext) {
@@ -60,11 +63,20 @@ export default class SimulatorController {
     }
 
     public async show({ inertia, simulation }: HttpContext) {
-        const [turns, announcements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
+        const [turns, announcements, advanceMonthEstimate, advisorEstimate] = await Promise.all([
+            this.turnRepository.findBySimulation(simulation.id),
+            this.announcementRepository.findBySimulation(simulation.id),
+            this.usageLogRepository.estimateCredits(AiActionEnum.ADVANCE_MONTH, simulation.id),
+            this.usageLogRepository.estimateCredits(AiActionEnum.ADVISOR, simulation.id),
+        ]);
 
         const currentTurn = turns.find((t) => t.month === simulation.currentMonth);
 
         return inertia.render('simulation/show', {
+            creditInfo: {
+                dailyRefillFloor: creditsConfig.dailyRefill.floor,
+                estimates: { advanceMonth: advanceMonthEstimate, advisor: advisorEstimate },
+            },
             simulation: {
                 id: simulation.id,
                 name: simulation.name,

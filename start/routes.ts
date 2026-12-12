@@ -5,7 +5,7 @@ import { loginThrottle, loginEmailThrottle, registerThrottle, forgotPasswordThro
 
 router.on('/').renderInertia('home', {}).as('home');
 
-router.get('/simulation', [controllers.Simulator, 'index']).as('simulator.index').use([middleware.auth(), middleware.terms()]);
+router.get('/simulation', [controllers.Simulator, 'index']).as('simulator.index').use([middleware.auth(), middleware.terms(), middleware.dailyRefill()]);
 router.post('/simulation', [controllers.Simulator, 'store']).as('simulator.store').use([middleware.auth(), middleware.terms()]);
 
 router
@@ -21,7 +21,7 @@ router
         router.delete('/', [controllers.Simulator, 'destroy']).as('simulator.destroy');
     })
     .prefix('/simulation/:id')
-    .use([middleware.auth(), middleware.terms(), middleware.simulationOwner()]);
+    .use([middleware.auth(), middleware.terms(), middleware.simulationOwner(), middleware.dailyRefill()]);
 
 router.get('/password-reset', [controllers.PasswordReset, 'show']).as('password.reset.show');
 router.post('/password-reset', [controllers.PasswordReset, 'update']).as('password.reset.update').use(passwordResetThrottle);

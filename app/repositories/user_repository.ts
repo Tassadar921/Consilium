@@ -56,6 +56,12 @@ export default class UserRepository extends BaseRepository<typeof User> {
         await trx.rawQuery('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId]);
     }
 
+    public async getCreditBalance(userId: string, trx: TransactionClientContract): Promise<number> {
+        const result = await trx.rawQuery('SELECT credit_balance FROM users WHERE id = ?', [userId]);
+        if (!result.rows.length) throw new Error(`User ${userId} not found`);
+        return Number(result.rows[0].credit_balance);
+    }
+
     /** Ajoute `delta` (négatif pour un débit) au solde de crédits, de façon atomique, et renvoie le nouveau solde. */
     public async adjustCreditBalance(userId: string, delta: number, trx: TransactionClientContract): Promise<number> {
         const result = await trx.rawQuery('UPDATE users SET credit_balance = credit_balance + ?, updated_at = NOW() WHERE id = ? RETURNING credit_balance', [delta, userId]);

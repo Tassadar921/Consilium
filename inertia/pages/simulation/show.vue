@@ -9,6 +9,7 @@ import { Textarea } from '~/components/ui/textarea';
 import MonthPicker from '~/components/month-picker.vue';
 import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
 import { marked } from 'marked';
+import { toast } from 'vue-sonner';
 
 interface SimulationIndicators {
     gdp_growth: number;
@@ -133,6 +134,10 @@ const props = defineProps<{
         advisorBrief: string;
     }[];
     currentTurnId: string | null;
+    creditInfo: {
+        dailyRefillFloor: number;
+        estimates: { advanceMonth: number | null; advisor: number | null };
+    };
 }>();
 
 const { t } = useI18n();
@@ -140,6 +145,12 @@ const { t } = useI18n();
 const page = usePage<Data.SharedProps>();
 const creditBalance = computed(() => page.props.user?.creditBalance ?? 0);
 const outOfCredits = computed(() => creditBalance.value <= 0);
+
+const costEstimates = ref({ ...props.creditInfo.estimates });
+
+function formatCredits(n: number): string {
+    return t('simulator.credits.amount', { n: n.toLocaleString('fr-FR') }, n);
+}
 
 function updateCreditBalance(balance: unknown) {
     if (page.props.user && typeof balance === 'number') page.props.user.creditBalance = balance;
@@ -335,6 +346,8 @@ async function deleteAnnouncement(id: string) {
 interface AdvisorMessage {
     role: 'user' | 'assistant';
     content: string;
+    /** Crédits débités pour cette réponse. */
+    credits?: number;
 }
 
 const advisorOpen = ref(false);
@@ -403,7 +416,11 @@ async function askAdvisor(question: string) {
                         assistantText += parsed.text;
                         advisorMessages.value[lastIdx].content = assistantText;
                     }
-                    if (parsed.credits) updateCreditBalance(parsed.credits.balance);
+                    if (parsed.credits) {
+                        updateCreditBalance(parsed.credits.balance);
+                        advisorMessages.value[lastIdx].credits = parsed.credits.charged;
+                        costEstimates.value.advisor = parsed.credits.charged;
+                    }
                     if (parsed.error) advisorMessages.value[lastIdx].content = `Erreur : ${parsed.error}`;
                 } catch {}
             }
@@ -432,6 +449,10 @@ async function nextMonth() {
         else advanceError.value = String(body?.error ?? error.message ?? `Erreur ${error.status}`);
     } else {
         updateCreditBalance(data.credits?.balance);
+        if (data.credits?.charged) {
+            costEstimates.value.advanceMonth = data.credits.charged;
+            toast(t('simulator.credits.charged', { amount: formatCredits(data.credits.charged) }));
+        }
         turns.value.push({
             id: data.currentTurnId ?? crypto.randomUUID(),
             month: data.month,
@@ -521,6 +542,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                     <Loader2 v-if="isAdvancing" class="size-4 mr-1.5 animate-spin" />
                     <ChevronRight v-else class="size-4 mr-1.5" />
                     {{ $t('simulator.nextMonth') }}
+                    <span v-if="costEstimates.advanceMonth" class="ml-1.5 text-xs opacity-70 tabular-nums">· ~{{ formatCredits(costEstimates.advanceMonth) }}</span>
                 </Button>
             </div>
 
@@ -533,7 +555,9 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 <Coins class="size-5 text-red-500 shrink-0 mt-0.5" aria-hidden="true" />
                 <div class="space-y-1">
                     <p class="text-sm font-medium">{{ $t('simulator.credits.exhaustedTitle') }}</p>
-                    <p class="text-sm text-muted-foreground">{{ $t('simulator.credits.exhaustedBody', { balance: creditBalance.toLocaleString('fr-FR') }) }}</p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ $t('simulator.credits.exhaustedBody', { balance: creditBalance.toLocaleString('fr-FR'), floor: props.creditInfo.dailyRefillFloor }) }}
+                    </p>
                 </div>
             </div>
 
@@ -743,6 +767,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                                     <template v-if="msg.content">
                                         <div class="advisor-content" v-html="renderMd(msg.content)" />
                                         <span v-if="isAdvisorThinking && i === advisorMessages.length - 1" class="inline-block w-0.5 h-3.5 bg-foreground ml-0.5 animate-pulse align-middle" />
+                                        <p v-if="msg.credits" class="mt-1 text-xs text-muted-foreground tabular-nums">−{{ formatCredits(msg.credits) }}</p>
                                     </template>
                                     <template v-else-if="isAdvisorThinking">
                                         <span class="flex items-center gap-1 py-1">
@@ -782,6 +807,9 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                             <Send class="size-4" />
                         </Button>
                     </div>
+                    <p v-if="costEstimates.advisor" class="px-4 pb-3 -mt-2 text-xs text-muted-foreground tabular-nums">
+                        {{ $t('simulator.credits.advisorEstimate', { amount: formatCredits(costEstimates.advisor) }) }}
+                    </p>
                 </div>
             </div>
         </div>

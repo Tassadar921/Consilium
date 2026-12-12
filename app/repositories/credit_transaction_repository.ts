@@ -1,3 +1,4 @@
+import type { DateTime } from 'luxon';
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database';
 import BaseRepository from '#repositories/base/base_repository';
 import CreditTransaction from '#models/credit_transaction';
@@ -11,6 +12,12 @@ export default class CreditTransactionRepository extends BaseRepository<typeof C
     async existsForUser(userId: string, type: CreditTransactionTypeEnum, trx?: TransactionClientContract): Promise<boolean> {
         const query = trx ? CreditTransaction.query({ client: trx }) : CreditTransaction.query();
         const row = await query.where('user_id', userId).where('type', type).first();
+        return row !== null;
+    }
+
+    async existsForUserSince(userId: string, type: CreditTransactionTypeEnum, since: DateTime, trx?: TransactionClientContract): Promise<boolean> {
+        const query = trx ? CreditTransaction.query({ client: trx }) : CreditTransaction.query();
+        const row = await query.where('user_id', userId).where('type', type).where('created_at', '>=', since.toSQL()!).first();
         return row !== null;
     }
 

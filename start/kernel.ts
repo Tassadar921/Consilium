@@ -37,4 +37,5 @@ export const middleware = router.named({
     honeypot: () => import('#middleware/honeypot_middleware'),
     terms: () => import('#middleware/terms_middleware'),
     simulationOwner: () => import('#middleware/simulation_owner_middleware'),
+    dailyRefill: () => import('#middleware/daily_refill_middleware'),
 });

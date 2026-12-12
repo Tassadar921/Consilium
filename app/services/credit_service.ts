@@ -1,6 +1,7 @@
 import db from '@adonisjs/lucid/services/db';
 import redis from '@adonisjs/redis/services/main';
 import logger from '@adonisjs/core/services/logger';
+import { DateTime } from 'luxon';
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database';
 import creditsConfig from '#config/credits';
 import { computeUsageCost, type TokenUsage } from '#helpers/credit_pricing_helper';
@@ -109,6 +110,35 @@ export default class CreditService {
             if ((err as { code?: string }).code === '23505') return 'email_already_used';
             throw err;
         }
+    }
+
+    /**
+     * Recharge quotidienne : si le solde est sous le plancher et qu'aucune recharge n'a eu lieu aujourd'hui
+     * (fuseau de config/credits.ts), il est remonté au plancher. Renvoie le montant versé, ou null.
+     */
+    async applyDailyRefill(user: { id: string; creditBalance: number }): Promise<{ granted: number; balance: number } | null> {
+        const { floor, timezone } = creditsConfig.dailyRefill;
+        if (user.creditBalance >= floor) return null;
+
+        const today = DateTime.now().setZone(timezone);
+        const doneKey = `credits:daily-refill:${user.id}:${today.toISODate()}`;
+        if (await redis.exists(doneKey)) return null;
+
+        const result = await db.transaction(async (trx) => {
+            await this.userRepository.lockForUpdate(user.id, trx);
+            if (await this.transactionRepository.existsForUserSince(user.id, CreditTransactionTypeEnum.DAILY_REFILL, today.startOf('day'), trx)) return null;
+
+            const balance = await this.userRepository.getCreditBalance(user.id, trx);
+            if (balance >= floor) return null;
+
+            const granted = floor - balance;
+            const newBalance = await this.applyMovement(trx, user.id, granted, CreditTransactionTypeEnum.DAILY_REFILL, { description: 'Recharge quotidienne' });
+            return { granted, balance: newBalance };
+        });
+
+        // Évite de rouvrir une transaction à chaque page tant que la journée n'est pas finie.
+        if (result || user.creditBalance < floor) await redis.set(doneKey, '1', 'EX', 26 * 3600);
+        return result;
     }
 
     /** Met à jour le solde et inscrit le mouvement au registre, dans la même transaction. */

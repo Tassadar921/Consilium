@@ -89,6 +89,7 @@
     },
     "credits": {
         "insufficient": "Votre solde de crédits est épuisé. Rechargez votre compte pour poursuivre votre mandat.",
-        "actionInProgress": "Une action est déjà en cours. Patientez qu'elle se termine."
+        "actionInProgress": "Une action est déjà en cours. Patientez qu'elle se termine.",
+        "dailyRefill": "Recharge quotidienne : {granted} crédits offerts, votre solde est de {balance} crédits."
     }
 }
