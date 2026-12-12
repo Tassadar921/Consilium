@@ -20,11 +20,21 @@ const creditsConfig = {
     creditsPerEuro: 100,
 
     /**
-     * Prix facturé au joueur = coût API × ce multiplicateur.
-     * Avec 3, le coût API représente ~33 % du prix TTC, soit ~40 % du HT (TVA 20 %),
+     * Prix facturé au joueur = coût API × ce multiplicateur (validé : ×3).
+     * En franchise en base de TVA, le prix payé est entièrement acquis : le coût API en représente ~33 %,
      * avant frais Stripe, hébergement et crédits offerts.
      */
     costMultiplier: 3,
+
+    /**
+     * Micro-entreprise en franchise en base de TVA (art. 293 B du CGI) : aucune TVA facturée.
+     * Seuils 2026 pour les prestations de services : 37 500 € de CA annuel (41 250 € en seuil majoré, au-delà la TVA
+     * s'applique immédiatement). En cas de sortie de la franchise, revoir `costMultiplier` (la TVA à 20 % amputerait la marge).
+     */
+    vat: {
+        applicable: false,
+        mention: 'TVA non applicable, art. 293 B du CGI',
+    },
 
     /**
      * Taux USD → EUR (Anthropic facture en dollars). Le taux du jour est lu automatiquement auprès de la BCE

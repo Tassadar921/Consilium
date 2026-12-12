@@ -4,7 +4,14 @@ import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
-const props = defineProps<{ editorName: string; contactEmail: string }>();
+const props = defineProps<{
+    editorName: string;
+    editorAddress: string;
+    editorSiret: string;
+    vatMention: string | null;
+    mediator: { name: string; url: string };
+    contactEmail: string;
+}>();
 </script>
 
 <template>
@@ -22,11 +29,25 @@ const props = defineProps<{ editorName: string; contactEmail: string }>();
                 <h2 class="font-semibold text-slate-700 dark:text-slate-200">{{ t('legal.editor.title') }}</h2>
                 <div class="text-sm text-slate-600 dark:text-slate-400 space-y-1">
                     <p>{{ editorName }} — {{ t('legal.editor.label') }}</p>
+                    <p>{{ t('legal.editor.address') }} : {{ editorAddress }}</p>
+                    <p>{{ t('legal.editor.siret') }} : {{ editorSiret }}</p>
+                    <p v-if="vatMention">{{ vatMention }}</p>
                     <p>
                         {{ t('legal.editor.contact') }} :
                         <a :href="'mailto:' + props.contactEmail" class="underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">{{ props.contactEmail }}</a>
                     </p>
                 </div>
+            </section>
+
+            <section class="space-y-3">
+                <h2 class="font-semibold text-slate-700 dark:text-slate-200">{{ t('legal.mediation.title') }}</h2>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    {{ t('legal.mediation.content') }}
+                    <a :href="props.mediator.url" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
+                        {{ props.mediator.name }}
+                    </a>
+                    .
+                </p>
             </section>
 
             <section class="space-y-3">

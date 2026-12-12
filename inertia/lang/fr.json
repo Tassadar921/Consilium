@@ -51,7 +51,7 @@
         },
         "payment": {
             "title": "Achat de crédits et droit de rétractation",
-            "content": "Les crédits sont vendus par packs, dont le prix est affiché en euros toutes taxes comprises avant tout paiement. Le paiement est traité par notre prestataire Stripe : Consilium n'a jamais accès à vos coordonnées bancaires. Les crédits sont versés sur votre compte dès la confirmation du paiement, et une confirmation de l'achat vous est adressée par email. Les crédits sont un contenu numérique fourni sans support matériel et mis à votre disposition immédiatement : conformément à l'article L221-28 13° du Code de la consommation, vous ne bénéficiez pas du droit de rétractation dès lors que vous avez expressément demandé cette mise à disposition immédiate et renoncé à ce droit au moment de l'achat. En cas de paiement contesté ou frauduleux, les crédits correspondants non encore consommés sont retirés du compte."
+            "content": "Les crédits sont vendus par packs, dont le prix est affiché en euros avant tout paiement. L'éditeur relevant du régime de la franchise en base, la TVA n'est pas applicable (article 293 B du Code général des impôts). Le paiement est traité par notre prestataire Stripe : Consilium n'a jamais accès à vos coordonnées bancaires. Les crédits sont versés sur votre compte dès la confirmation du paiement, et une confirmation de l'achat vous est adressée par email. Les crédits sont un contenu numérique fourni sans support matériel et mis à votre disposition immédiatement : conformément à l'article L221-28 13° du Code de la consommation, vous ne bénéficiez pas du droit de rétractation dès lors que vous avez expressément demandé cette mise à disposition immédiate et renoncé à ce droit au moment de l'achat. En cas de paiement contesté ou frauduleux, les crédits correspondants non encore consommés sont retirés du compte."
         },
         "gifts": {
             "title": "Offrir des crédits",
@@ -79,7 +79,7 @@
         },
         "law": {
             "title": "Droit applicable",
-            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, les tribunaux français seront seuls compétents."
+            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, adressez d'abord une réclamation écrite à l'éditeur ; à défaut de solution amiable, vous pouvez recourir gratuitement au médiateur de la consommation indiqué dans les mentions légales. À défaut, les tribunaux français sont compétents, sous réserve des règles protectrices dont bénéficie le consommateur."
         }
     },
     "auth": {
@@ -190,7 +190,7 @@
             },
             "margin": {
                 "title": "Marge sur les {days} derniers jours",
-                "hint": "Valeur des crédits débités au prix catalogue TTC, face au coût réel facturé par Anthropic (marge appliquée : ×{multiplier}). Les appels ratés sont à notre charge.",
+                "hint": "Valeur des crédits débités au prix catalogue (sans TVA, franchise en base), face au coût réel facturé par Anthropic (marge appliquée : ×{multiplier}). Les appels ratés sont à notre charge.",
                 "calls": "Appels à l'IA",
                 "failed": "dont {n} ratés (non facturés)",
                 "cost": "Coût réel",
@@ -286,8 +286,14 @@
         "title": "Mentions légales",
         "editor": {
             "title": "Éditeur du site",
-            "label": "site édité à titre personnel",
-            "contact": "Contact"
+            "label": "Entrepreneur individuel (EI), micro-entreprise",
+            "contact": "Contact",
+            "address": "Adresse",
+            "siret": "SIRET"
+        },
+        "mediation": {
+            "title": "Médiation de la consommation",
+            "content": "Conformément aux articles L611-1 et suivants du Code de la consommation, en cas de litige non résolu après une réclamation écrite adressée à l'éditeur, vous pouvez recourir gratuitement au médiateur de la consommation suivant :"
         },
         "hosting": {
             "title": "Hébergement",
