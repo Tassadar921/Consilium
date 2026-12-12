@@ -35,7 +35,7 @@ onUnmounted(removeSuccessListener);
         <nav :aria-label="$t('layout.nav.label')" class="fixed top-0 left-0 right-0 z-50 bg-linear-to-b to-transparent backdrop-blur-sm">
             <div class="flex items-center justify-between px-6 min-[1080px]:px-12 py-3">
                 <Link route="home" :aria-label="$t('layout.nav.home')" class="shrink-0">
-                    <img src="/icons/android-chrome-192x192.png" alt="Consilium" class="size-12" fetchpriority="high" />
+                    <img :src="'/icons/android-chrome-192x192.png'" alt="Consilium" class="size-12" fetchpriority="high" />
                 </Link>
 
                 <Link

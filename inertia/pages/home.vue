@@ -12,7 +12,7 @@ const { t } = useI18n();
 <template>
     <Head :title="t('title')" />
     <div class="min-h-screen flex flex-col items-center justify-center text-center gap-6 px-6">
-        <img src="/icons/android-chrome-192x192.png" alt="Consilium" class="size-20" />
+        <img :src="'/icons/android-chrome-192x192.png'" alt="Consilium" class="size-20" />
         <h1 class="font-serif text-4xl font-light text-slate-800 dark:text-slate-100">{{ t('home.title') }}</h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md">{{ t('home.subtitle') }}</p>
 
