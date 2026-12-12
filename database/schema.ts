@@ -100,6 +100,66 @@ export class CreditGiftSchema extends BaseModel {
     declare updatedAt: DateTime | null;
 }
 
+export class CreditPurchaseSchema extends BaseModel {
+    static $columns = [
+        'amountCents',
+        'createdAt',
+        'creditGiftId',
+        'credits',
+        'currency',
+        'giftMessage',
+        'giftRecipientEmail',
+        'id',
+        'lookupKey',
+        'paidAt',
+        'reversedAt',
+        'status',
+        'stripeCheckoutSessionId',
+        'stripePaymentIntentId',
+        'termsVersionAt',
+        'updatedAt',
+        'userId',
+        'withdrawalWaiverAt',
+    ] as const;
+    $columns = CreditPurchaseSchema.$columns;
+    @column()
+    declare amountCents: number;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column()
+    declare creditGiftId: string | null;
+    @column()
+    declare credits: number;
+    @column()
+    declare currency: string;
+    @column()
+    declare giftMessage: string | null;
+    @column()
+    declare giftRecipientEmail: string | null;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare lookupKey: string;
+    @column.dateTime()
+    declare paidAt: DateTime | null;
+    @column.dateTime()
+    declare reversedAt: DateTime | null;
+    @column()
+    declare status: string;
+    @column()
+    declare stripeCheckoutSessionId: string | null;
+    @column()
+    declare stripePaymentIntentId: string | null;
+    @column.dateTime()
+    declare termsVersionAt: DateTime | null;
+    @column.dateTime({ autoCreate: true, autoUpdate: true })
+    declare updatedAt: DateTime | null;
+    @column()
+    declare userId: string | null;
+    @column.dateTime()
+    declare withdrawalWaiverAt: DateTime;
+}
+
 export class CreditTransactionSchema extends BaseModel {
     static $columns = ['aiUsageLogId', 'amount', 'balanceAfter', 'createdAt', 'description', 'id', 'metadata', 'type', 'userId'] as const;
     $columns = CreditTransactionSchema.$columns;

@@ -68,6 +68,17 @@
                 "body2": "Ils ont été reversés sur votre compte Consilium.",
                 "cta": "Voir mes simulations"
             }
+        },
+        "purchase": {
+            "subject": "Confirmation de votre achat de {credits} crédits",
+            "greeting": "Bonjour {username},",
+            "body": "Merci pour votre achat : {credits} crédits ont été ajoutés à votre compte Consilium.",
+            "bodyGift": "Merci pour votre achat : votre cadeau de {credits} crédits a été envoyé. Le destinataire est prévenu par email.",
+            "receipt": "Récapitulatif — Pack de {credits} crédits Consilium · Montant payé : {amount} · {vat} · Date : {date} · Référence : {reference}.",
+            "seller": "Vendeur : {editor}, {address}, SIRET {siret}.",
+            "waiver": "Comme vous l'avez demandé lors de la commande, les crédits vous ont été livrés immédiatement. Vous avez ainsi expressément renoncé à votre droit de rétractation, conformément à l'article L221-28 13° du Code de la consommation.",
+            "cta": "Jouer",
+            "terms": "Conditions générales d'utilisation"
         }
     },
     "passwordReset": {
@@ -120,6 +131,12 @@
     "credits": {
         "insufficient": "Votre solde de crédits est épuisé. Rechargez votre compte pour poursuivre votre mandat.",
         "actionInProgress": "Une action est déjà en cours. Patientez qu'elle se termine.",
-        "dailyRefill": "Recharge quotidienne : {granted} crédits offerts, votre solde est de {balance} crédits."
+        "dailyRefill": "Recharge quotidienne : {granted} crédits offerts, votre solde est de {balance} crédits.",
+        "checkout": {
+            "self_gift": "Vous ne pouvez pas vous offrir des crédits : décochez l'option cadeau pour recharger votre propre compte.",
+            "daily_limit": "Vous avez atteint la limite de {max} cadeaux par 24 heures. Réessayez plus tard.",
+            "unknown_pack": "Ce pack n'est plus disponible. Choisissez-en un autre.",
+            "unavailable": "Le paiement est momentanément indisponible. Réessayez dans quelques minutes."
+        }
     }
 }

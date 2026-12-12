@@ -38,6 +38,15 @@ export default class CronProvider {
             }
 
             try {
+                const { default: CreditPurchaseRepository } = await import('#repositories/credit_purchase_repository');
+                const { DateTime } = await import('luxon');
+                const purged = await new CreditPurchaseRepository().purgeAbandoned(DateTime.now().minus({ days: 7 }));
+                logger.info({ purged }, 'cron: abandoned checkouts purged');
+            } catch (e) {
+                logger.error({ err: e }, 'cron: abandoned checkout purge failed');
+            }
+
+            try {
                 const { default: GiftService } = await import('#services/gift_service');
                 const result = await new GiftService().returnExpired();
                 logger.info(result, 'cron: expired gifts returned to buyers');

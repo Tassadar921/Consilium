@@ -38,6 +38,10 @@ export type ScannedRoutes = {
     'admin.users.export': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.adjustCredits': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'credits.index': { paramsTuple?: []; params?: {} }
+    'credits.checkout': { paramsTuple?: []; params?: {} }
+    'credits.success': { paramsTuple?: []; params?: {} }
+    'stripe.webhook': { paramsTuple?: []; params?: {} }
     'legal.show': { paramsTuple?: []; params?: {} }
     'terms.show': { paramsTuple?: []; params?: {} }
     'terms.accept': { paramsTuple?: []; params?: {} }
@@ -57,6 +61,8 @@ export type ScannedRoutes = {
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.export': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'credits.index': { paramsTuple?: []; params?: {} }
+    'credits.success': { paramsTuple?: []; params?: {} }
     'legal.show': { paramsTuple?: []; params?: {} }
     'terms.show': { paramsTuple?: []; params?: {} }
   }
@@ -75,6 +81,8 @@ export type ScannedRoutes = {
     'admin.users.index': { paramsTuple?: []; params?: {} }
     'admin.users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.export': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'credits.index': { paramsTuple?: []; params?: {} }
+    'credits.success': { paramsTuple?: []; params?: {} }
     'legal.show': { paramsTuple?: []; params?: {} }
     'terms.show': { paramsTuple?: []; params?: {} }
   }
@@ -92,6 +100,8 @@ export type ScannedRoutes = {
     'register.store': { paramsTuple?: []; params?: {} }
     'admin.terms.invalidate': { paramsTuple?: []; params?: {} }
     'admin.users.adjustCredits': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'credits.checkout': { paramsTuple?: []; params?: {} }
+    'stripe.webhook': { paramsTuple?: []; params?: {} }
     'terms.accept': { paramsTuple?: []; params?: {} }
   }
   PATCH: {

@@ -5,6 +5,7 @@ import type { Data } from '@generated/data';
 import { useI18n } from 'vue-i18n';
 import { client } from '~/client';
 import { Button } from '~/components/ui/button';
+import { Link } from '@adonisjs/inertia/vue';
 import { Textarea } from '~/components/ui/textarea';
 import MonthPicker from '~/components/month-picker.vue';
 import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
@@ -553,12 +554,18 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
 
             <div v-if="outOfCredits && simulation.status === 'active'" class="rounded-xl border-2 border-red-400/60 bg-red-50/50 dark:bg-red-950/20 p-4 flex items-start gap-3">
                 <Coins class="size-5 text-red-500 shrink-0 mt-0.5" aria-hidden="true" />
-                <div class="space-y-1">
+                <div class="space-y-1 flex-1">
                     <p class="text-sm font-medium">{{ $t('simulator.credits.exhaustedTitle') }}</p>
                     <p class="text-sm text-muted-foreground">
                         {{ $t('simulator.credits.exhaustedBody', { balance: creditBalance.toLocaleString('fr-FR'), floor: props.creditInfo.dailyRefillFloor }) }}
                     </p>
                 </div>
+                <Button as-child size="sm" class="shrink-0 gap-1.5">
+                    <Link route="credits.index">
+                        <Coins class="size-4" aria-hidden="true" />
+                        {{ $t('simulator.credits.recharge') }}
+                    </Link>
+                </Button>
             </div>
 
             <!-- Pending event panels (several can be active the same month) -->

@@ -6,6 +6,7 @@ import { invalidateTermsValidator } from '#validators/admin/dashboard';
 import { DateTime } from 'luxon';
 import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
 import CreditTransactionRepository from '#repositories/credit_transaction_repository';
+import CreditPurchaseRepository from '#repositories/credit_purchase_repository';
 import creditsConfig from '#config/credits';
 
 const STATS_WINDOW_DAYS = 30;
@@ -15,15 +16,17 @@ export default class DashboardController {
     constructor(
         private readonly termsVersionRepository: TermsVersionRepository = new TermsVersionRepository(),
         private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository(),
-        private readonly transactionRepository: CreditTransactionRepository = new CreditTransactionRepository()
+        private readonly transactionRepository: CreditTransactionRepository = new CreditTransactionRepository(),
+        private readonly purchaseRepository: CreditPurchaseRepository = new CreditPurchaseRepository()
     ) {}
 
     public async index({ inertia }: HttpContext) {
         const since = DateTime.now().minus({ days: STATS_WINDOW_DAYS });
-        const [byAction, topSimulations, movements] = await Promise.all([
+        const [byAction, topSimulations, movements, revenue] = await Promise.all([
             this.usageLogRepository.marginByAction(since),
             this.usageLogRepository.topSimulationsByCost(since),
             this.transactionRepository.sumByTypeSince(since),
+            this.purchaseRepository.revenueSince(since),
         ]);
 
         // Valeur TTC des crédits débités, au prix catalogue : la marge réelle dépendra de la part de crédits payés.
@@ -48,6 +51,7 @@ export default class DashboardController {
                 byAction: withMargin,
                 totals: { ...totals, marginEur: totals.valueEur - totals.costEur },
                 movements,
+                revenue: { count: revenue.count, amountEur: revenue.amountCents / 100 },
                 topSimulations,
             },
         });

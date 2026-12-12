@@ -23,6 +23,9 @@ export default await Env.create(new URL('../', import.meta.url), {
     APP_KEY: Env.schema.secret(),
     APP_URL: Env.schema.string(),
     SITE_EDITOR_NAME: Env.schema.string(),
+    STRIPE_SECRET_KEY: Env.schema.string(),
+    // Optionnel en local tant que `stripe listen` ne tourne pas : sans lui, le webhook refuse tout événement.
+    STRIPE_WEBHOOK_SECRET: Env.schema.string.optional(),
     // Mentions obligatoires d'un entrepreneur individuel qui vend en ligne (LCEN art. 6).
     SITE_EDITOR_ADDRESS: Env.schema.string(),
     SITE_EDITOR_SIRET: Env.schema.string(),

@@ -27,7 +27,8 @@
         },
         "credits": {
             "title": "Votre solde de crédits",
-            "balance": "{n} crédit | {n} crédit | {n} crédits"
+            "balance": "{n} crédit | {n} crédit | {n} crédits",
+            "recharge": "Recharger mes crédits"
         }
     },
     "terms": {
@@ -51,7 +52,7 @@
         },
         "payment": {
             "title": "Achat de crédits et droit de rétractation",
-            "content": "Les crédits sont vendus par packs, dont le prix est affiché en euros avant tout paiement. L'éditeur relevant du régime de la franchise en base, la TVA n'est pas applicable (article 293 B du Code général des impôts). Le paiement est traité par notre prestataire Stripe : Consilium n'a jamais accès à vos coordonnées bancaires. Les crédits sont versés sur votre compte dès la confirmation du paiement, et une confirmation de l'achat vous est adressée par email. Les crédits sont un contenu numérique fourni sans support matériel et mis à votre disposition immédiatement : conformément à l'article L221-28 13° du Code de la consommation, vous ne bénéficiez pas du droit de rétractation dès lors que vous avez expressément demandé cette mise à disposition immédiate et renoncé à ce droit au moment de l'achat. En cas de paiement contesté ou frauduleux, les crédits correspondants non encore consommés sont retirés du compte."
+            "content": "Les crédits sont vendus par packs, dont le prix est affiché en euros avant tout paiement. L'éditeur relevant du régime de la franchise en base, la TVA n'est pas applicable (article 293 B du Code général des impôts). Le paiement est traité par notre prestataire Stripe : Consilium n'a jamais accès à vos coordonnées bancaires. Les crédits sont versés sur votre compte dès la confirmation du paiement, et une confirmation de l'achat vous est adressée par email. Les crédits sont un contenu numérique fourni sans support matériel et mis à votre disposition immédiatement : conformément à l'article L221-28 13° du Code de la consommation, vous ne bénéficiez pas du droit de rétractation dès lors que vous avez expressément demandé cette mise à disposition immédiate et renoncé à ce droit au moment de l'achat. En cas de paiement remboursé, contesté ou frauduleux, les crédits correspondants non encore consommés sont retirés du compte qui les détient, et un cadeau non encore réclamé est annulé."
         },
         "gifts": {
             "title": "Offrir des crédits",
@@ -209,7 +210,9 @@
                     "avgCredits": "Crédits moyens",
                     "failedCost": "Coût des échecs",
                     "margin": "Marge"
-                }
+                },
+                "revenue": "Encaissé (Stripe)",
+                "sales": "{n} vente(s), avant frais Stripe"
             },
             "topSimulations": {
                 "title": "Parties les plus coûteuses",
@@ -421,7 +424,41 @@
             "exhaustedBody": "Solde actuel : {balance} crédits. Chaque jour, votre solde est remonté gratuitement à {floor} crédits : revenez demain, ou rechargez votre compte pour continuer dès maintenant. Votre partie est sauvegardée.",
             "amount": "{n} crédit | {n} crédit | {n} crédits",
             "charged": "Mois simulé : −{amount}",
-            "advisorEstimate": "Environ {amount} par question (le coût augmente avec la longueur de la partie)."
+            "advisorEstimate": "Environ {amount} par question (le coût augmente avec la longueur de la partie).",
+            "recharge": "Recharger"
+        }
+    },
+    "credits": {
+        "title": "Recharger mes crédits",
+        "balance": "Solde actuel : {n} crédits",
+        "intro": "Chaque action dans une partie (passer au mois suivant, interroger le Conseiller d'État) consomme des crédits selon son coût réel. Choisissez un pack :",
+        "unavailable": "Les packs ne peuvent pas être chargés pour le moment. Réessayez dans quelques minutes.",
+        "pack": {
+            "credits": "{n} crédits",
+            "bonus": "+{n} % offerts"
+        },
+        "gift": {
+            "toggle": "Offrir ces crédits à quelqu'un",
+            "hint": "Les crédits seront versés sur le compte associé à cette adresse, ou dès que son titulaire en créera un. Non réclamés sous {months} mois, ils vous reviennent. Limite : {max} cadeaux par 24 heures.",
+            "email": "Email du destinataire",
+            "emailConfirmation": "Confirmez l'email",
+            "message": "Message (facultatif)",
+            "messagePlaceholder": "Bonne chance, Président !"
+        },
+        "waiver": "Je demande la livraison immédiate des crédits et je reconnais perdre mon droit de rétractation dès cette livraison (art. L221-28 13° du Code de la consommation).",
+        "terms": "En payant, vous acceptez les",
+        "termsLink": "conditions générales d'utilisation",
+        "pay": "Payer {amount}",
+        "secure": "Paiement sécurisé par Stripe. Vous serez redirigé vers sa page de paiement.",
+        "success": {
+            "title": "Merci pour votre achat !",
+            "paid": "{n} crédits ont été ajoutés à votre compte.",
+            "paidGift": "Votre cadeau de {n} crédits a été envoyé. Le destinataire est prévenu par email.",
+            "pending": "Votre paiement est en cours de confirmation. Les crédits apparaîtront dans quelques instants ; un email de confirmation vous sera envoyé.",
+            "reversed": "Ce paiement a été remboursé ou contesté.",
+            "balance": "Nouveau solde : {n} crédits",
+            "play": "Reprendre ma partie",
+            "buyMore": "Retour aux packs"
         }
     }
 }

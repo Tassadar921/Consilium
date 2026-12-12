@@ -60,6 +60,14 @@ export interface ApiDefinition {
       adjustCredits: typeof routes['admin.users.adjustCredits']
     }
   }
+  credits: {
+    index: typeof routes['credits.index']
+    checkout: typeof routes['credits.checkout']
+    success: typeof routes['credits.success']
+  }
+  stripe: {
+    webhook: typeof routes['stripe.webhook']
+  }
   legal: {
     show: typeof routes['legal.show']
   }

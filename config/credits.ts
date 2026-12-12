@@ -62,6 +62,17 @@ const creditsConfig = {
         timezone: 'Europe/Paris',
     },
 
+    /**
+     * Packs vendus. Le prix vient de Stripe (prix retrouvé par sa lookup key), le nombre de crédits d'ici :
+     * Stripe ne décide jamais de ce qui est crédité. Pour changer un pack, créer un nouveau prix Stripe avec une nouvelle clé.
+     */
+    packs: [
+        { lookupKey: 'credits_500', credits: 500 },
+        { lookupKey: 'credits_1050', credits: 1050 },
+        { lookupKey: 'credits_2200', credits: 2200 },
+        { lookupKey: 'credits_4600', credits: 4600 },
+    ],
+
     /** Cadeaux : crédits achetés pour une autre personne, désignée par son email. */
     gifts: {
         /** Un cadeau non réclamé dans ce délai revient à l'acheteur. */

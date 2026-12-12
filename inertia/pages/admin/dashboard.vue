@@ -30,6 +30,7 @@ const props = defineProps<{
         byAction: ActionStats[];
         totals: { calls: number; failedCalls: number; costEur: number; valueEur: number; marginEur: number };
         movements: Record<string, number>;
+        revenue: { count: number; amountEur: number };
         topSimulations: { simulationId: string; name: string | null; username: string | null; calls: number; credits: number; costEur: number }[];
     };
 }>();
@@ -62,7 +63,12 @@ function invalidateTerms() {
                 <p class="text-xs text-muted-foreground">{{ t('admin.dashboard.margin.hint', { multiplier: props.stats.costMultiplier }) }}</p>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                <div class="rounded-lg border p-4">
+                    <p class="text-xs text-muted-foreground">{{ t('admin.dashboard.margin.revenue') }}</p>
+                    <p class="text-xl font-semibold tabular-nums">{{ euros(props.stats.revenue.amountEur) }}</p>
+                    <p class="text-xs text-muted-foreground">{{ t('admin.dashboard.margin.sales', { n: props.stats.revenue.count }) }}</p>
+                </div>
                 <div class="rounded-lg border p-4">
                     <p class="text-xs text-muted-foreground">{{ t('admin.dashboard.margin.calls') }}</p>
                     <p class="text-xl font-semibold tabular-nums">{{ props.stats.totals.calls.toLocaleString('fr-FR') }}</p>

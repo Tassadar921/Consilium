@@ -1,0 +1,37 @@
+{
+    "shared": {
+        "fields": {
+            "email": "adresse email",
+            "password": "mot de passe",
+            "passwordConfirmation": "confirmation du mot de passe",
+            "username": "nom d'utilisateur",
+            "giftEmail": "email du destinataire",
+            "giftEmailConfirmation": "confirmation de l'email",
+            "giftMessage": "message",
+            "lookupKey": "pack",
+            "amount": "montant",
+            "reason": "motif"
+        },
+        "messages": {
+            "required": "Le champ {field} est requis",
+            "requiredWhen": "Le champ {field} est requis",
+            "string": "Le champ {field} doit être un texte",
+            "email": "L'{field} n'est pas valide",
+            "minLength": "Le champ {field} doit contenir au moins {min} caractères",
+            "maxLength": "Le champ {field} ne doit pas dépasser {max} caractères",
+            "confirmed": "Les deux saisies ne correspondent pas",
+            "sameAs": "Les deux saisies ne correspondent pas",
+            "accepted": "Vous devez cocher cette case pour continuer",
+            "enum": "Valeur non autorisée",
+            "boolean": "Valeur invalide",
+            "number": "Le champ {field} doit être un nombre",
+            "withoutDecimals": "Le champ {field} doit être un nombre entier",
+            "range": "Le champ {field} doit être compris entre {min} et {max}",
+            "uuid": "Identifiant invalide",
+            "giftEmail.email": "L'email du destinataire n'est pas valide",
+            "giftEmail.confirmed": "Les deux emails ne correspondent pas",
+            "withdrawalWaiver.accepted": "Cochez cette case pour recevoir vos crédits immédiatement",
+            "lookupKey.enum": "Choisissez un pack"
+        }
+    }
+}

@@ -5,6 +5,7 @@ import SimulationAnnouncementRepository from '#repositories/simulation_announcem
 import CreditTransactionRepository from '#repositories/credit_transaction_repository';
 import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
 import CreditGiftRepository from '#repositories/credit_gift_repository';
+import CreditPurchaseRepository from '#repositories/credit_purchase_repository';
 
 /** Export RGPD (droits d'accès et de portabilité) : toutes les données rattachées au compte, dans un format lisible par machine. */
 export default class UserDataExportService {
@@ -14,15 +15,17 @@ export default class UserDataExportService {
         private readonly announcementRepository: SimulationAnnouncementRepository = new SimulationAnnouncementRepository(),
         private readonly transactionRepository: CreditTransactionRepository = new CreditTransactionRepository(),
         private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository(),
-        private readonly giftRepository: CreditGiftRepository = new CreditGiftRepository()
+        private readonly giftRepository: CreditGiftRepository = new CreditGiftRepository(),
+        private readonly purchaseRepository: CreditPurchaseRepository = new CreditPurchaseRepository()
     ) {}
 
     async build(user: User): Promise<Record<string, unknown>> {
-        const [simulations, transactions, usageLogs, giftsSent] = await Promise.all([
+        const [simulations, transactions, usageLogs, giftsSent, purchases] = await Promise.all([
             this.simulationRepository.findByUser(user.id),
             this.transactionRepository.findByUser(user.id),
             this.usageLogRepository.findByUser(user.id),
             this.giftRepository.findByBuyer(user.id),
+            this.purchaseRepository.findCompletedByUser(user.id),
         ]);
 
         const exportedSimulations = await Promise.all(
@@ -76,6 +79,16 @@ export default class UserDataExportService {
                     description: t.description,
                 })),
             },
+            purchases: purchases.map((purchase) => ({
+                date: purchase.paidAt?.toISO() ?? purchase.createdAt.toISO(),
+                status: purchase.status,
+                credits: purchase.credits,
+                amount: purchase.amountCents / 100,
+                currency: purchase.currency,
+                is_gift: Boolean(purchase.creditGiftId),
+                withdrawal_waiver_at: purchase.withdrawalWaiverAt.toISO(),
+                reversed_at: purchase.reversedAt?.toISO() ?? null,
+            })),
             gifts_sent: giftsSent.map((gift) => ({
                 date: gift.createdAt.toISO(),
                 amount: gift.amount,

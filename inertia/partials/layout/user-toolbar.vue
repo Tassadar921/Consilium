@@ -18,10 +18,16 @@ const logout = () => {
 
 <template>
     <div class="flex gap-3 items-center">
-        <div v-if="page.props.user" class="flex items-center gap-1.5 text-sm tabular-nums" :class="creditBalance <= 0 ? 'text-red-500' : 'text-muted-foreground'" :title="$t('layout.credits.title')">
+        <Link
+            v-if="page.props.user"
+            route="credits.index"
+            class="flex items-center gap-1.5 text-sm tabular-nums rounded-md px-1.5 py-1 hover:bg-accent transition-colors"
+            :class="creditBalance <= 0 ? 'text-red-500' : 'text-muted-foreground'"
+            :title="$t('layout.credits.recharge')"
+        >
             <Coins class="size-4" aria-hidden="true" />
             {{ $t('layout.credits.balance', { n: creditBalance.toLocaleString('fr-FR') }, creditBalance) }}
-        </div>
+        </Link>
         <Theme />
         <DropdownMenu v-if="page.props.user">
             <DropdownMenuTrigger as-child>
@@ -34,6 +40,12 @@ const logout = () => {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
+                    <DropdownMenuItem as-child class="cursor-pointer">
+                        <Link :route="'credits.index'" class="gap-2">
+                            <Coins class="size-4" aria-hidden="true" />
+                            {{ $t('layout.credits.recharge') }}
+                        </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem as-child class="cursor-pointer">
                         <Link :route="'profile.show'" class="gap-2">
                             <UserCog class="size-4" aria-hidden="true" />

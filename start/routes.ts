@@ -60,6 +60,11 @@ router
     .prefix('/admin')
     .use([middleware.auth(), middleware.admin()]);
 
+router.get('/credits', [controllers.Credits, 'index']).as('credits.index').use([middleware.auth(), middleware.terms()]);
+router.post('/credits/checkout', [controllers.Credits, 'checkout']).as('credits.checkout').use([middleware.auth(), middleware.terms()]);
+router.get('/credits/success', [controllers.Credits, 'success']).as('credits.success').use(middleware.auth());
+router.post('/stripe/webhook', [controllers.StripeWebhook, 'handle']).as('stripe.webhook');
+
 router.get('/legal', [controllers.Legal, 'show']).as('legal.show');
 router.get('/terms', [controllers.Terms, 'show']).as('terms.show');
 router.post('/terms/accept', [controllers.Terms, 'accept']).as('terms.accept').use(middleware.auth());

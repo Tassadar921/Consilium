@@ -415,6 +415,54 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/users_controller').default['adjustCredits']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'credits.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/credits'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/credits_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/credits_controller').default['index']>>>
+    }
+  }
+  'credits.checkout': {
+    methods: ["POST"]
+    pattern: '/credits/checkout'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/credits').checkoutValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/credits').checkoutValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/credits_controller').default['checkout']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/credits_controller').default['checkout']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'credits.success': {
+    methods: ["GET","HEAD"]
+    pattern: '/credits/success'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/credits_controller').default['success']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/credits_controller').default['success']>>>
+    }
+  }
+  'stripe.webhook': {
+    methods: ["POST"]
+    pattern: '/stripe/webhook'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/stripe_webhook_controller').default['handle']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/stripe_webhook_controller').default['handle']>>>
+    }
+  }
   'legal.show': {
     methods: ["GET","HEAD"]
     pattern: '/legal'

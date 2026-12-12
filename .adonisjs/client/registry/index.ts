@@ -210,6 +210,30 @@ const routes = {
     tokens: [{"old":"/admin/users/:id/credits","type":0,"val":"admin","end":""},{"old":"/admin/users/:id/credits","type":0,"val":"users","end":""},{"old":"/admin/users/:id/credits","type":1,"val":"id","end":""},{"old":"/admin/users/:id/credits","type":0,"val":"credits","end":""}],
     types: placeholder as Registry['admin.users.adjustCredits']['types'],
   },
+  'credits.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/credits',
+    tokens: [{"old":"/credits","type":0,"val":"credits","end":""}],
+    types: placeholder as Registry['credits.index']['types'],
+  },
+  'credits.checkout': {
+    methods: ["POST"],
+    pattern: '/credits/checkout',
+    tokens: [{"old":"/credits/checkout","type":0,"val":"credits","end":""},{"old":"/credits/checkout","type":0,"val":"checkout","end":""}],
+    types: placeholder as Registry['credits.checkout']['types'],
+  },
+  'credits.success': {
+    methods: ["GET","HEAD"],
+    pattern: '/credits/success',
+    tokens: [{"old":"/credits/success","type":0,"val":"credits","end":""},{"old":"/credits/success","type":0,"val":"success","end":""}],
+    types: placeholder as Registry['credits.success']['types'],
+  },
+  'stripe.webhook': {
+    methods: ["POST"],
+    pattern: '/stripe/webhook',
+    tokens: [{"old":"/stripe/webhook","type":0,"val":"stripe","end":""},{"old":"/stripe/webhook","type":0,"val":"webhook","end":""}],
+    types: placeholder as Registry['stripe.webhook']['types'],
+  },
   'legal.show': {
     methods: ["GET","HEAD"],
     pattern: '/legal',

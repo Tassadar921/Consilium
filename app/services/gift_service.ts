@@ -1,4 +1,5 @@
 import db from '@adonisjs/lucid/services/db';
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database';
 import mail from '@adonisjs/mail/services/main';
 import router from '@adonisjs/core/services/router';
 import logger from '@adonisjs/core/services/logger';
@@ -50,32 +51,45 @@ export default class GiftService {
 
     /** Appelé une fois le paiement confirmé : le contrôle du plafond a eu lieu avant le paiement, il n'est pas refait ici. */
     async createGift(params: CreateGiftParams): Promise<CreditGift> {
-        const recipientEmail = params.recipientEmail.trim();
-        const gift = await this.giftRepository.create({
-            buyerUserId: params.buyer.id,
-            recipientEmail,
-            amount: params.amount,
-            message: params.message?.trim().slice(0, creditsConfig.gifts.messageMaxLength) || null,
-            status: CreditGiftStatusEnum.PENDING,
-            paymentReference: params.paymentReference ?? null,
-            expiresAt: DateTime.now().plus({ months: creditsConfig.gifts.expiryMonths }),
-        });
+        const gift = await this.recordGift(params);
+        await this.deliverGift(gift, params.buyer);
+        return gift;
+    }
+
+    /** Enregistre le cadeau en attente, éventuellement dans la transaction du paiement qui le finance. */
+    async recordGift(params: CreateGiftParams, trx?: TransactionClientContract): Promise<CreditGift> {
+        return this.giftRepository.create(
+            {
+                buyerUserId: params.buyer.id,
+                recipientEmail: params.recipientEmail.trim(),
+                amount: params.amount,
+                message: params.message?.trim().slice(0, creditsConfig.gifts.messageMaxLength) || null,
+                status: CreditGiftStatusEnum.PENDING,
+                paymentReference: params.paymentReference ?? null,
+                expiresAt: DateTime.now().plus({ months: creditsConfig.gifts.expiryMonths }),
+            },
+            trx
+        );
+    }
+
+    /** Verse le cadeau si le destinataire a déjà un compte actif, sinon l'invite à en créer un ; prévient le destinataire. */
+    async deliverGift(gift: CreditGift, buyer: { username: string }): Promise<void> {
+        const recipientEmail = gift.recipientEmail;
+        if (!recipientEmail) return;
 
         const recipient = await this.userRepository.findByEmailInsensitive(recipientEmail);
         if (recipient?.enabled) {
             await this.claimPendingFor(recipient);
-            await this.notify(recipientEmail, 'received', { amount: params.amount, buyer: params.buyer.username, quote: gift.message, ctaUrl: this.url('simulator.index') });
+            await this.notify(recipientEmail, 'received', { amount: gift.amount, buyer: buyer.username, quote: gift.message, ctaUrl: this.url('simulator.index') });
         } else {
             await this.notify(recipientEmail, 'invitation', {
-                amount: params.amount,
-                buyer: params.buyer.username,
+                amount: gift.amount,
+                buyer: buyer.username,
                 quote: gift.message,
                 ctaUrl: this.url('register'),
                 expiresAt: gift.expiresAt.setLocale('fr').toLocaleString(DateTime.DATE_FULL),
             });
         }
-
-        return gift;
     }
 
     /** Verse au compte tous les cadeaux en attente pour son adresse (appelé à la vérification de l'email). Renvoie le total versé. */
