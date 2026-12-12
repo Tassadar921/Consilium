@@ -79,7 +79,7 @@
         },
         "law": {
             "title": "Droit applicable",
-            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, adressez d'abord une réclamation écrite à l'éditeur ; à défaut de solution amiable, vous pouvez recourir gratuitement au médiateur de la consommation indiqué dans les mentions légales. À défaut, les tribunaux français sont compétents, sous réserve des règles protectrices dont bénéficie le consommateur."
+            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, adressez d'abord une réclamation écrite à l'éditeur ; à défaut de solution amiable, vous pouvez recourir gratuitement à un médiateur de la consommation (voir les mentions légales). À défaut, les tribunaux français sont compétents, sous réserve des règles protectrices dont bénéficie le consommateur."
         }
     },
     "auth": {
@@ -293,7 +293,8 @@
         },
         "mediation": {
             "title": "Médiation de la consommation",
-            "content": "Conformément aux articles L611-1 et suivants du Code de la consommation, en cas de litige non résolu après une réclamation écrite adressée à l'éditeur, vous pouvez recourir gratuitement au médiateur de la consommation suivant :"
+            "content": "Conformément aux articles L611-1 et suivants du Code de la consommation, en cas de litige non résolu après une réclamation écrite adressée à l'éditeur, vous pouvez recourir gratuitement à un médiateur de la consommation parmi ceux référencés sur",
+            "link": "la liste officielle des médiateurs"
         },
         "hosting": {
             "title": "Hébergement",

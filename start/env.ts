@@ -23,11 +23,9 @@ export default await Env.create(new URL('../', import.meta.url), {
     APP_KEY: Env.schema.secret(),
     APP_URL: Env.schema.string(),
     SITE_EDITOR_NAME: Env.schema.string(),
-    // Mentions obligatoires d'un entrepreneur individuel qui vend en ligne (LCEN art. 6, Code de la consommation L612-1).
+    // Mentions obligatoires d'un entrepreneur individuel qui vend en ligne (LCEN art. 6).
     SITE_EDITOR_ADDRESS: Env.schema.string(),
     SITE_EDITOR_SIRET: Env.schema.string(),
-    CONSUMER_MEDIATOR_NAME: Env.schema.string(),
-    CONSUMER_MEDIATOR_URL: Env.schema.string(),
 
     // Session
     SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),

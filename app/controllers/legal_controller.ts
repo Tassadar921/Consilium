@@ -9,7 +9,6 @@ export default class LegalController {
             editorAddress: env.get('SITE_EDITOR_ADDRESS'),
             editorSiret: env.get('SITE_EDITOR_SIRET'),
             vatMention: creditsConfig.vat.applicable ? null : creditsConfig.vat.mention,
-            mediator: { name: env.get('CONSUMER_MEDIATOR_NAME'), url: env.get('CONSUMER_MEDIATOR_URL') },
             contactEmail: env.get('ADMIN_SENDER_EMAIL'),
         });
     }

@@ -9,7 +9,6 @@ const props = defineProps<{
     editorAddress: string;
     editorSiret: string;
     vatMention: string | null;
-    mediator: { name: string; url: string };
     contactEmail: string;
 }>();
 </script>
@@ -43,8 +42,13 @@ const props = defineProps<{
                 <h2 class="font-semibold text-slate-700 dark:text-slate-200">{{ t('legal.mediation.title') }}</h2>
                 <p class="text-sm text-slate-600 dark:text-slate-400">
                     {{ t('legal.mediation.content') }}
-                    <a :href="props.mediator.url" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-400 transition-colors">
-                        {{ props.mediator.name }}
+                    <a
+                        href="https://www.economie.gouv.fr/mediation-conso"
+                        target="_blank"
+                        rel="noopener"
+                        class="underline underline-offset-2 hover:text-amber-700 dark:hover:text-amber-400 transition-colors"
+                    >
+                        {{ t('legal.mediation.link') }}
                     </a>
                     .
                 </p>
