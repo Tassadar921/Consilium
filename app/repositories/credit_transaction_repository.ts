@@ -21,6 +21,12 @@ export default class CreditTransactionRepository extends BaseRepository<typeof C
         return row !== null;
     }
 
+    /** Total des mouvements par type depuis une date. */
+    async sumByTypeSince(since: DateTime): Promise<Record<string, number>> {
+        const rows = await CreditTransaction.query().where('created_at', '>=', since.toSQL()!).groupBy('type').select('type').sum('amount as total');
+        return Object.fromEntries(rows.map((row) => [row.type, Number(row.$extras.total)]));
+    }
+
     async findByUser(userId: string, limit?: number): Promise<CreditTransaction[]> {
         const query = CreditTransaction.query().where('user_id', userId).orderBy('created_at', 'desc');
         if (limit) query.limit(limit);

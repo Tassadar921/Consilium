@@ -403,6 +403,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/users_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'admin.users.adjustCredits': {
+    methods: ["POST"]
+    pattern: '/admin/users/:id/credits'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/admin/users').adjustCreditsValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/admin/users').adjustCreditsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin/users_controller').default['adjustCredits']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin/users_controller').default['adjustCredits']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'legal.show': {
     methods: ["GET","HEAD"]
     pattern: '/legal'

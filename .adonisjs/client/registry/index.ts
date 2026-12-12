@@ -204,6 +204,12 @@ const routes = {
     tokens: [{"old":"/admin/users/:id","type":0,"val":"admin","end":""},{"old":"/admin/users/:id","type":0,"val":"users","end":""},{"old":"/admin/users/:id","type":1,"val":"id","end":""}],
     types: placeholder as Registry['admin.users.update']['types'],
   },
+  'admin.users.adjustCredits': {
+    methods: ["POST"],
+    pattern: '/admin/users/:id/credits',
+    tokens: [{"old":"/admin/users/:id/credits","type":0,"val":"admin","end":""},{"old":"/admin/users/:id/credits","type":0,"val":"users","end":""},{"old":"/admin/users/:id/credits","type":1,"val":"id","end":""},{"old":"/admin/users/:id/credits","type":0,"val":"credits","end":""}],
+    types: placeholder as Registry['admin.users.adjustCredits']['types'],
+  },
   'legal.show': {
     methods: ["GET","HEAD"],
     pattern: '/legal',

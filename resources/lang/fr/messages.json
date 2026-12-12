@@ -9,6 +9,11 @@
             "update": {
                 "success": "Utilisateur mis à jour avec succès",
                 "error": "Erreur lors de la mise à jour de l'utilisateur"
+            },
+            "credits": {
+                "success": "Solde ajusté de {amount} crédits. Nouveau solde : {balance} crédits.",
+                "error": "Erreur lors de l'ajustement du solde.",
+                "zero": "Le montant doit être différent de zéro."
             }
         }
     },

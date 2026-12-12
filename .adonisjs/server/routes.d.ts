@@ -37,6 +37,7 @@ export type ScannedRoutes = {
     'admin.users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.export': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin.users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'admin.users.adjustCredits': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'legal.show': { paramsTuple?: []; params?: {} }
     'terms.show': { paramsTuple?: []; params?: {} }
     'terms.accept': { paramsTuple?: []; params?: {} }
@@ -90,6 +91,7 @@ export type ScannedRoutes = {
     'forgot.password.store': { paramsTuple?: []; params?: {} }
     'register.store': { paramsTuple?: []; params?: {} }
     'admin.terms.invalidate': { paramsTuple?: []; params?: {} }
+    'admin.users.adjustCredits': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'terms.accept': { paramsTuple?: []; params?: {} }
   }
   PATCH: {

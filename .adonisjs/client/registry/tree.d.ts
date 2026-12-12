@@ -57,6 +57,7 @@ export interface ApiDefinition {
       show: typeof routes['admin.users.show']
       export: typeof routes['admin.users.export']
       update: typeof routes['admin.users.update']
+      adjustCredits: typeof routes['admin.users.adjustCredits']
     }
   }
   legal: {

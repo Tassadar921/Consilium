@@ -2,13 +2,19 @@ import { type HttpContext } from '@adonisjs/core/http';
 import logger from '@adonisjs/core/services/logger';
 import UserRepository from '#repositories/user_repository';
 import UserTransformer from '#transformers/user_transformer';
-import { indexUserValidator, updateUserValidator } from '#validators/admin/users';
+import { adjustCreditsValidator, indexUserValidator, updateUserValidator } from '#validators/admin/users';
+import CreditService from '#services/credit_service';
+import CreditTransactionRepository from '#repositories/credit_transaction_repository';
+import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
 import UserDataExportService from '#services/user_data_export_service';
 
 export default class UsersController {
     constructor(
         private readonly userRepository: UserRepository = new UserRepository(),
-        private readonly exportService: UserDataExportService = new UserDataExportService()
+        private readonly exportService: UserDataExportService = new UserDataExportService(),
+        private readonly creditService: CreditService = new CreditService(),
+        private readonly transactionRepository: CreditTransactionRepository = new CreditTransactionRepository(),
+        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository()
     ) {}
 
     public async index({ inertia, request }: HttpContext) {
@@ -40,10 +46,43 @@ export default class UsersController {
 
     public async show({ inertia, params }: HttpContext) {
         const user = await this.userRepository.findOrFail(params.id);
+        const [transactions, usage] = await Promise.all([this.transactionRepository.findByUser(user.id, 50), this.usageLogRepository.summaryForUser(user.id)]);
 
+        // « member » et non « user » : « user » est la prop partagée de l'admin connecté et serait écrasée.
         return inertia.render('admin/users/show', {
-            user: new UserTransformer(user).toObject(),
+            member: new UserTransformer(user).toObject(),
+            credits: {
+                balance: user.creditBalance,
+                usage,
+                transactions: transactions.map((tx) => ({
+                    id: tx.id,
+                    date: tx.createdAt.toISO()!,
+                    type: tx.type,
+                    amount: tx.amount,
+                    balanceAfter: tx.balanceAfter,
+                    description: tx.description,
+                })),
+            },
         });
+    }
+
+    public async adjustCredits({ request, params, response, session, auth, i18n }: HttpContext) {
+        const user = await this.userRepository.findOrFail(params.id);
+        const { amount, reason } = await request.validateUsing(adjustCreditsValidator);
+        if (amount === 0) {
+            session.flash('error', i18n.t('messages.admin.users.credits.zero'));
+            return response.redirect().back();
+        }
+
+        try {
+            const balance = await this.creditService.adminAdjust(user.id, amount, reason, auth.user!.id);
+            session.flash('success', i18n.t('messages.admin.users.credits.success', { amount, balance }));
+        } catch (e) {
+            logger.error({ err: e, userId: user.id }, 'users.adjustCredits failed');
+            session.flash('error', i18n.t('messages.admin.users.credits.error'));
+        }
+
+        return response.redirect().back();
     }
 
     public async exportData({ params, response }: HttpContext) {

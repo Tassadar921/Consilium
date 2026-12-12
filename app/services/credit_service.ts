@@ -112,6 +112,14 @@ export default class CreditService {
         }
     }
 
+    /** Crédit (montant positif) ou retrait (négatif) manuel par un administrateur, motif obligatoire et auteur tracé. */
+    async adminAdjust(userId: string, amount: number, reason: string, adminId: string): Promise<number> {
+        return db.transaction(async (trx) => {
+            await this.userRepository.lockForUpdate(userId, trx);
+            return this.applyMovement(trx, userId, amount, CreditTransactionTypeEnum.ADMIN_GRANT, { description: reason, metadata: { adminId } });
+        });
+    }
+
     /**
      * Recharge quotidienne : si le solde est sous le plancher et qu'aucune recharge n'a eu lieu aujourd'hui
      * (fuseau de config/credits.ts), il est remonté au plancher. Renvoie le montant versé, ou null.

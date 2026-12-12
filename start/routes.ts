@@ -55,6 +55,7 @@ router
         router.get('/users/:id', [controllers.admin.Users, 'show']).as('admin.users.show');
         router.get('/users/:id/export', [controllers.admin.Users, 'exportData']).as('admin.users.export');
         router.put('/users/:id', [controllers.admin.Users, 'update']).as('admin.users.update');
+        router.post('/users/:id/credits', [controllers.admin.Users, 'adjustCredits']).as('admin.users.adjustCredits');
     })
     .prefix('/admin')
     .use([middleware.auth(), middleware.admin()]);

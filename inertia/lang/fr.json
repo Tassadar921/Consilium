@@ -183,6 +183,35 @@
                 "notePlaceholder": "Ex : mise à jour RGPD juin 2025",
                 "cancel": "Annuler",
                 "confirm": "Invalider"
+            },
+            "margin": {
+                "title": "Marge sur les {days} derniers jours",
+                "hint": "Valeur des crédits débités au prix catalogue TTC, face au coût réel facturé par Anthropic (marge appliquée : ×{multiplier}). Les appels ratés sont à notre charge.",
+                "calls": "Appels à l'IA",
+                "failed": "dont {n} ratés (non facturés)",
+                "cost": "Coût réel",
+                "value": "Valeur des crédits débités",
+                "margin": "Marge brute",
+                "empty": "Aucun appel à l'IA sur la période.",
+                "freeCredits": "Crédits gratuits distribués sur la période :",
+                "actions": {
+                    "advance_month": "Mois suivant",
+                    "advisor": "Conseiller d'État"
+                },
+                "table": {
+                    "action": "Action",
+                    "calls": "Appels",
+                    "avgCost": "Coût moyen",
+                    "avgCredits": "Crédits moyens",
+                    "failedCost": "Coût des échecs",
+                    "margin": "Marge"
+                }
+            },
+            "topSimulations": {
+                "title": "Parties les plus coûteuses",
+                "simulation": "Partie",
+                "player": "Joueur",
+                "credits": "Crédits débités"
             }
         },
         "users": {
@@ -218,8 +247,35 @@
                         "admin": "Administrateur",
                         "user": "Utilisateur"
                     }
+                },
+                "credits": {
+                    "title": "Crédits",
+                    "usage": "{calls} appels à l'IA · {credits} crédits débités · coût réel {cost}",
+                    "amount": "Montant",
+                    "reason": "Motif",
+                    "reasonPlaceholder": "Ex : geste commercial suite à un bug",
+                    "submit": "Appliquer",
+                    "hint": "Montant positif pour créditer, négatif pour retirer (abus, contestation). Le motif et votre identifiant sont enregistrés.",
+                    "empty": "Aucun mouvement de crédits.",
+                    "table": {
+                        "date": "Date",
+                        "type": "Type",
+                        "description": "Motif",
+                        "amount": "Montant",
+                        "balanceAfter": "Solde après"
+                    }
                 }
             }
+        },
+        "creditTypes": {
+            "signup_bonus": "Bonus de bienvenue",
+            "consumption": "Consommation",
+            "purchase": "Achat",
+            "gift_received": "Cadeau reçu",
+            "gift_returned": "Cadeau non réclamé (retour)",
+            "daily_refill": "Recharge quotidienne",
+            "admin_grant": "Ajustement admin",
+            "refund": "Remboursement"
         }
     },
     "legal": {
