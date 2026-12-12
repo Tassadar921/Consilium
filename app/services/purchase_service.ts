@@ -186,6 +186,63 @@ export default class PurchaseService {
         });
     }
 
+    /**
+     * Traite un événement Stripe (webhook ou rattrapage). Idempotent : rejouer un événement déjà appliqué est sans effet.
+     * Renvoie false pour un type d'événement ignoré.
+     */
+    async handleEvent(event: Stripe.Event): Promise<boolean> {
+        const paymentIntentId = (value: string | Stripe.PaymentIntent | null): string | null => (typeof value === 'string' ? value : (value?.id ?? null));
+
+        switch (event.type) {
+            case 'checkout.session.completed':
+            case 'checkout.session.async_payment_succeeded': {
+                await this.fulfillCheckoutSession(event.data.object);
+                return true;
+            }
+            case 'charge.refunded': {
+                // Remboursement total uniquement ; un remboursement partiel est un geste commercial qui ne retire rien.
+                const charge = event.data.object;
+                const id = paymentIntentId(charge.payment_intent);
+                if (charge.refunded && id) await this.reversePayment(id, CreditPurchaseStatusEnum.REFUNDED);
+                return true;
+            }
+            case 'charge.dispute.created': {
+                const id = paymentIntentId(event.data.object.payment_intent);
+                if (id) await this.reversePayment(id, CreditPurchaseStatusEnum.DISPUTED);
+                return true;
+            }
+            default:
+                return false;
+        }
+    }
+
+    /**
+     * Rattrapage des webhooks manqués (serveur indisponible, secret mal configuré…) : relit les événements Stripe récents
+     * et les applique. Stripe conserve les événements 30 jours.
+     */
+    async reconcileRecentEvents(days = 7): Promise<{ processed: number; failed: number }> {
+        let processed = 0;
+        let failed = 0;
+        const since = Math.floor(DateTime.now().minus({ days }).toSeconds());
+        const events = this.stripe.client.events.list({
+            types: ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'charge.refunded', 'charge.dispute.created'],
+            created: { gte: since },
+            limit: 100,
+        });
+        // Du plus ancien au plus récent : un paiement doit être livré avant d'être remboursé.
+        const ordered: Stripe.Event[] = [];
+        for await (const event of events) ordered.push(event);
+        for (const event of ordered.reverse()) {
+            try {
+                if (await this.handleEvent(event)) processed++;
+            } catch (err) {
+                failed++;
+                logger.error({ err, eventId: event.id }, 'stripe reconciliation failed for event');
+            }
+        }
+        return { processed, failed };
+    }
+
     /** Email de confirmation : vaut note (achat d'une prestation) et confirme la renonciation au droit de rétractation (art. L221-13). */
     private async sendConfirmation(purchase: CreditPurchase, buyer: { email: string; username: string }, gift: CreditGift | null): Promise<void> {
         const i18n = i18nManager.locale('fr');

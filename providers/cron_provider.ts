@@ -38,6 +38,14 @@ export default class CronProvider {
             }
 
             try {
+                const { default: PurchaseService } = await import('#services/purchase_service');
+                const result = await new PurchaseService().reconcileRecentEvents();
+                logger.info(result, 'cron: stripe events reconciled');
+            } catch (e) {
+                logger.error({ err: e }, 'cron: stripe reconciliation failed');
+            }
+
+            try {
                 const { default: CreditPurchaseRepository } = await import('#repositories/credit_purchase_repository');
                 const { DateTime } = await import('luxon');
                 const purged = await new CreditPurchaseRepository().purgeAbandoned(DateTime.now().minus({ days: 7 }));
