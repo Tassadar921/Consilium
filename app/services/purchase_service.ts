@@ -7,6 +7,7 @@ import { DateTime } from 'luxon';
 import type Stripe from 'stripe';
 import env from '#start/env';
 import creditsConfig from '#config/credits';
+import legalConfig from '#config/legal';
 import type CreditGift from '#models/credit_gift';
 import type CreditPurchase from '#models/credit_purchase';
 import CreditPurchaseRepository from '#repositories/credit_purchase_repository';
@@ -196,8 +197,8 @@ export default class PurchaseService {
             date: (purchase.paidAt ?? DateTime.now()).setZone('Europe/Paris').setLocale('fr').toLocaleString(DateTime.DATETIME_MED),
             reference: purchase.id,
             editor: `${env.get('SITE_EDITOR_NAME')} (EI)`,
-            address: env.get('SITE_EDITOR_ADDRESS'),
-            siret: env.get('SITE_EDITOR_SIRET'),
+            address: legalConfig.editor.address,
+            siret: legalConfig.editor.siret,
             vat: creditsConfig.vat.applicable ? '' : creditsConfig.vat.mention,
         };
         try {

@@ -26,9 +26,6 @@ export default await Env.create(new URL('../', import.meta.url), {
     STRIPE_SECRET_KEY: Env.schema.string(),
     // Optionnel en local tant que `stripe listen` ne tourne pas : sans lui, le webhook refuse tout événement.
     STRIPE_WEBHOOK_SECRET: Env.schema.string.optional(),
-    // Mentions obligatoires d'un entrepreneur individuel qui vend en ligne (LCEN art. 6).
-    SITE_EDITOR_ADDRESS: Env.schema.string(),
-    SITE_EDITOR_SIRET: Env.schema.string(),
 
     // Session
     SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
