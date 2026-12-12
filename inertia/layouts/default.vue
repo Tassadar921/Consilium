@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { Head, usePage, router } from '@inertiajs/vue3';
+import { usePage, router } from '@inertiajs/vue3';
 import { toast, Toaster } from 'vue-sonner';
 import type { Data } from '@generated/data';
 import { Link } from '@adonisjs/inertia/vue';
@@ -31,19 +31,11 @@ onUnmounted(removeSuccessListener);
 </script>
 
 <template>
-    <Head>
-        <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
-        <link rel="icon" type="image/x-icon" href="/icons/favicon.ico" />
-        <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96x96.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-        <link rel="manifest" href="/icons/site.webmanifest" />
-        <meta name="theme-color" content="#d97706" />
-    </Head>
     <div class="min-h-screen flex flex-col w-full">
         <nav :aria-label="$t('layout.nav.label')" class="fixed top-0 left-0 right-0 z-50 bg-linear-to-b to-transparent backdrop-blur-sm">
             <div class="flex items-center justify-between px-6 min-[1080px]:px-12 py-3">
                 <Link route="home" :aria-label="$t('layout.nav.home')" class="shrink-0">
-                    <img :src="'/logo.svg'" alt="Consilium" class="size-12" fetchpriority="high" />
+                    <img src="/icons/android-chrome-192x192.png" alt="Consilium" class="size-12" fetchpriority="high" />
                 </Link>
 
                 <Link
