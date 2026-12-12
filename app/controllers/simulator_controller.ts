@@ -1,8 +1,13 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import SimulationRepository from '#repositories/simulation_repository';
 import SimulationTurnRepository from '#repositories/simulation_turn_repository';
 import SimulationAnnouncementRepository from '#repositories/simulation_announcement_repository';
-import SimulatorService from '#services/simulator_service';
+import SimulatorService, { ClaudeResponseError } from '#services/simulator_service';
+import CreditService from '#services/credit_service';
+import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
+import creditsConfig from '#config/credits';
+import AiActionEnum from '#types/enum/ai_action_enum';
+import logger from '@adonisjs/core/services/logger';
 import { extractDocumentText } from '#services/document_extractor_service';
 import { announceValidator, createSimulationValidator, respondEventValidator } from '#validators/simulator';
 
@@ -11,7 +16,9 @@ export default class SimulatorController {
         private readonly simulationRepository: SimulationRepository = new SimulationRepository(),
         private readonly turnRepository: SimulationTurnRepository = new SimulationTurnRepository(),
         private readonly announcementRepository: SimulationAnnouncementRepository = new SimulationAnnouncementRepository(),
-        private readonly simulatorService: SimulatorService = new SimulatorService()
+        private readonly simulatorService: SimulatorService = new SimulatorService(),
+        private readonly creditService: CreditService = new CreditService(),
+        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository()
     ) {}
 
     public async index({ inertia, auth }: HttpContext) {
@@ -56,11 +63,20 @@ export default class SimulatorController {
     }
 
     public async show({ inertia, simulation }: HttpContext) {
-        const [turns, announcements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
+        const [turns, announcements, advanceMonthEstimate, advisorEstimate] = await Promise.all([
+            this.turnRepository.findBySimulation(simulation.id),
+            this.announcementRepository.findBySimulation(simulation.id),
+            this.usageLogRepository.estimateCredits(AiActionEnum.ADVANCE_MONTH, simulation.id),
+            this.usageLogRepository.estimateCredits(AiActionEnum.ADVISOR, simulation.id),
+        ]);
 
         const currentTurn = turns.find((t) => t.month === simulation.currentMonth);
 
         return inertia.render('simulation/show', {
+            creditInfo: {
+                dailyRefillFloor: creditsConfig.dailyRefill.floor,
+                estimates: { advanceMonth: advanceMonthEstimate, advisor: advisorEstimate },
+            },
             simulation: {
                 id: simulation.id,
                 name: simulation.name,
@@ -164,52 +180,79 @@ export default class SimulatorController {
         return response.noContent();
     }
 
-    public async nextMonth({ response, simulation }: HttpContext) {
+    public async nextMonth({ response, simulation, auth, i18n }: HttpContext) {
         if (simulation.status !== 'active') return response.badRequest({ error: 'La simulation est terminée' });
 
-        const [turns, allAnnouncements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
-
-        const currentTurn = turns.find((t) => t.month === simulation.currentMonth);
-        if (!currentTurn) return response.badRequest({ error: 'Aucun tour actif trouvé' });
-
-        const nextMonth = SimulatorService.incrementMonth(simulation.currentMonth);
-
-        let result;
-        try {
-            result = await this.simulatorService.advanceMonth(simulation, currentTurn, nextMonth, turns, allAnnouncements);
-        } catch (e) {
-            return response.internalServerError({ error: e instanceof Error ? e.message : 'Erreur Claude' });
+        const user = auth.user!;
+        if (user.creditBalance <= 0) {
+            return response.paymentRequired({ error: i18n.t('messages.credits.insufficient'), code: 'insufficient_credits', balance: user.creditBalance });
+        }
+        if (!(await this.creditService.acquireActionLock(user.id))) {
+            return response.conflict({ error: i18n.t('messages.credits.actionInProgress'), code: 'action_in_progress' });
         }
 
-        const newTurn = await this.turnRepository.create({
-            simulationId: simulation.id,
-            month: nextMonth,
-            indicators: result.indicators,
-            narrative: result.narrative,
-            events: result.events,
-            aiContext: result.aiContext,
-            pendingEvents: result.pendingEvents,
-        });
+        try {
+            const [turns, allAnnouncements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
 
-        const dueAnnouncements = allAnnouncements.filter((a) => a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= nextMonth));
+            const currentTurn = turns.find((t) => t.month === simulation.currentMonth);
+            if (!currentTurn) return response.badRequest({ error: 'Aucun tour actif trouvé' });
 
-        simulation.currentMonth = nextMonth;
-        await Promise.all([
-            simulation.save(),
-            ...dueAnnouncements.map((a) => {
-                a.status = 'processed';
-                return a.save();
-            }),
-        ]);
+            const nextMonth = SimulatorService.incrementMonth(simulation.currentMonth);
 
-        return response.json({
-            month: newTurn.month,
-            indicators: newTurn.indicators,
-            narrative: newTurn.narrative,
-            events: newTurn.events,
-            pendingEvents: newTurn.pendingEvents,
-            currentTurnId: newTurn.id,
-        });
+            let result;
+            try {
+                result = await this.simulatorService.advanceMonth(simulation, currentTurn, nextMonth, turns, allAnnouncements);
+            } catch (e) {
+                // Réponse inexploitable : les tokens sont perdus pour nous, pas facturés au joueur.
+                if (e instanceof ClaudeResponseError) {
+                    await this.creditService.recordUsage({ userId: user.id, simulationId: simulation.id, action: AiActionEnum.ADVANCE_MONTH, model: e.model, usage: e.usage, charge: false });
+                }
+                return response.internalServerError({ error: e instanceof Error ? e.message : 'Erreur Claude' });
+            }
+
+            const newTurn = await this.turnRepository.create({
+                simulationId: simulation.id,
+                month: nextMonth,
+                indicators: result.indicators,
+                narrative: result.narrative,
+                events: result.events,
+                aiContext: result.aiContext,
+                pendingEvents: result.pendingEvents,
+            });
+
+            const dueAnnouncements = allAnnouncements.filter((a) => a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= nextMonth));
+
+            simulation.currentMonth = nextMonth;
+            await Promise.all([
+                simulation.save(),
+                ...dueAnnouncements.map((a) => {
+                    a.status = 'processed';
+                    return a.save();
+                }),
+            ]);
+
+            // Débit seulement une fois le tour enregistré : le joueur ne paie que ce qu'il a obtenu.
+            const credits = await this.creditService.recordUsage({
+                userId: user.id,
+                simulationId: simulation.id,
+                action: AiActionEnum.ADVANCE_MONTH,
+                model: result.model,
+                usage: result.usage,
+                charge: true,
+            });
+
+            return response.json({
+                month: newTurn.month,
+                indicators: newTurn.indicators,
+                narrative: newTurn.narrative,
+                events: newTurn.events,
+                pendingEvents: newTurn.pendingEvents,
+                currentTurnId: newTurn.id,
+                credits: { charged: credits.charged, balance: credits.balance ?? user.creditBalance },
+            });
+        } finally {
+            await this.creditService.releaseActionLock(user.id);
+        }
     }
 
     public async respondEvent({ request, response, simulation }: HttpContext) {
@@ -235,7 +278,7 @@ export default class SimulatorController {
         return response.json({ announcementId: announcement?.id ?? null });
     }
 
-    public async advisor({ request, response, simulation }: HttpContext) {
+    public async advisor({ request, response, simulation, auth, i18n }: HttpContext) {
         const rawMessages = request.input('messages') as Array<{ role: string; content: string }> | undefined;
         if (!Array.isArray(rawMessages) || rawMessages.length === 0) {
             return response.badRequest({ error: 'Messages requis' });
@@ -247,26 +290,51 @@ export default class SimulatorController {
 
         if (!messages.length) return response.badRequest({ error: 'Messages invalides' });
 
-        const [turns, announcements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
-
-        response.header('Content-Type', 'text/event-stream');
-        response.header('Cache-Control', 'no-cache');
-        response.header('X-Accel-Buffering', 'no');
-
-        const nodeRes = response.response;
-        nodeRes.flushHeaders();
-
-        try {
-            const textStream = this.simulatorService.streamAdvisor(simulation, turns, announcements, messages);
-            for await (const text of textStream) {
-                nodeRes.write(`data: ${JSON.stringify({ text })}\n\n`);
-            }
-            nodeRes.write('data: [DONE]\n\n');
-        } catch (e) {
-            nodeRes.write(`data: ${JSON.stringify({ error: e instanceof Error ? e.message : 'Erreur' })}\n\n`);
+        const user = auth.user!;
+        if (user.creditBalance <= 0) {
+            return response.paymentRequired({ error: i18n.t('messages.credits.insufficient'), code: 'insufficient_credits', balance: user.creditBalance });
+        }
+        if (!(await this.creditService.acquireActionLock(user.id))) {
+            return response.conflict({ error: i18n.t('messages.credits.actionInProgress'), code: 'action_in_progress' });
         }
 
-        nodeRes.end();
+        try {
+            const [turns, announcements] = await Promise.all([this.turnRepository.findBySimulation(simulation.id), this.announcementRepository.findBySimulation(simulation.id)]);
+
+            response.header('Content-Type', 'text/event-stream');
+            response.header('Cache-Control', 'no-cache');
+            response.header('X-Accel-Buffering', 'no');
+
+            const nodeRes = response.response;
+            nodeRes.flushHeaders();
+
+            try {
+                const { textStream, finalMessage } = this.simulatorService.streamAdvisor(simulation, turns, announcements, messages);
+                for await (const text of textStream) {
+                    nodeRes.write(`data: ${JSON.stringify({ text })}\n\n`);
+                }
+
+                const message = await finalMessage();
+                const credits = await this.creditService.recordUsage({
+                    userId: user.id,
+                    simulationId: simulation.id,
+                    action: AiActionEnum.ADVISOR,
+                    model: message.model,
+                    usage: message.usage,
+                    charge: true,
+                });
+                nodeRes.write(`data: ${JSON.stringify({ credits: { charged: credits.charged, balance: credits.balance ?? user.creditBalance } })}\n\n`);
+                nodeRes.write('data: [DONE]\n\n');
+            } catch (e) {
+                // Flux interrompu : la consommation partielle n'est pas connue, rien n'est facturé.
+                logger.error({ err: e, simulationId: simulation.id }, 'advisor stream failed');
+                nodeRes.write(`data: ${JSON.stringify({ error: e instanceof Error ? e.message : 'Erreur' })}\n\n`);
+            }
+
+            nodeRes.end();
+        } finally {
+            await this.creditService.releaseActionLock(user.id);
+        }
     }
 
     public async destroy({ response, simulation }: HttpContext) {

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { ref, computed, nextTick } from 'vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
+import type { Data } from '@generated/data';
 import { useI18n } from 'vue-i18n';
 import { client } from '~/client';
 import { Button } from '~/components/ui/button';
+import { Link } from '@adonisjs/inertia/vue';
 import { Textarea } from '~/components/ui/textarea';
 import MonthPicker from '~/components/month-picker.vue';
-import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown } from '@lucide/vue';
+import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
 import { marked } from 'marked';
+import { toast } from 'vue-sonner';
 
 interface SimulationIndicators {
     gdp_growth: number;
@@ -132,9 +135,27 @@ const props = defineProps<{
         advisorBrief: string;
     }[];
     currentTurnId: string | null;
+    creditInfo: {
+        dailyRefillFloor: number;
+        estimates: { advanceMonth: number | null; advisor: number | null };
+    };
 }>();
 
 const { t } = useI18n();
+
+const page = usePage<Data.SharedProps>();
+const creditBalance = computed(() => page.props.user?.creditBalance ?? 0);
+const outOfCredits = computed(() => creditBalance.value <= 0);
+
+const costEstimates = ref({ ...props.creditInfo.estimates });
+
+function formatCredits(n: number): string {
+    return t('simulator.credits.amount', { n: n.toLocaleString('fr-FR') }, n);
+}
+
+function updateCreditBalance(balance: unknown) {
+    if (page.props.user && typeof balance === 'number') page.props.user.creditBalance = balance;
+}
 
 const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -326,6 +347,8 @@ async function deleteAnnouncement(id: string) {
 interface AdvisorMessage {
     role: 'user' | 'assistant';
     content: string;
+    /** Crédits débités pour cette réponse. */
+    credits?: number;
 }
 
 const advisorOpen = ref(false);
@@ -364,6 +387,13 @@ async function askAdvisor(question: string) {
             body: JSON.stringify({ messages }),
         });
 
+        if (res.status === 402 || res.status === 409) {
+            const json = await res.json().catch(() => ({}));
+            if (res.status === 402) updateCreditBalance(json.balance);
+            advisorMessages.value[lastIdx].content = json.error ?? `Erreur ${res.status}`;
+            isAdvisorThinking.value = false;
+            return;
+        }
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
         const reader = res.body.getReader();
@@ -386,6 +416,11 @@ async function askAdvisor(question: string) {
                     if (parsed.text) {
                         assistantText += parsed.text;
                         advisorMessages.value[lastIdx].content = assistantText;
+                    }
+                    if (parsed.credits) {
+                        updateCreditBalance(parsed.credits.balance);
+                        advisorMessages.value[lastIdx].credits = parsed.credits.charged;
+                        costEstimates.value.advisor = parsed.credits.charged;
                     }
                     if (parsed.error) advisorMessages.value[lastIdx].content = `Erreur : ${parsed.error}`;
                 } catch {}
@@ -410,8 +445,15 @@ async function nextMonth() {
         })
         .safe();
     if (error) {
-        advanceError.value = String((error.response as any)?.error ?? error.message ?? `Erreur ${error.status}`);
+        const body = error.response as any;
+        if (error.status === 402) updateCreditBalance(body?.balance);
+        else advanceError.value = String(body?.error ?? error.message ?? `Erreur ${error.status}`);
     } else {
+        updateCreditBalance(data.credits?.balance);
+        if (data.credits?.charged) {
+            costEstimates.value.advanceMonth = data.credits.charged;
+            toast(t('simulator.credits.charged', { amount: formatCredits(data.credits.charged) }));
+        }
         turns.value.push({
             id: data.currentTurnId ?? crypto.randomUUID(),
             month: data.month,
@@ -497,10 +539,11 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 <Button v-if="selectedTurn" size="sm" variant="outline" @click="selectedTurn = null">
                     {{ $t('simulator.goToCurrentMonth') }}
                 </Button>
-                <Button v-if="simulation.status === 'active' && !selectedTurn" size="sm" :disabled="isAdvancing" @click="nextMonth">
+                <Button v-if="simulation.status === 'active' && !selectedTurn" size="sm" :disabled="isAdvancing || outOfCredits" @click="nextMonth">
                     <Loader2 v-if="isAdvancing" class="size-4 mr-1.5 animate-spin" />
                     <ChevronRight v-else class="size-4 mr-1.5" />
                     {{ $t('simulator.nextMonth') }}
+                    <span v-if="costEstimates.advanceMonth" class="ml-1.5 text-xs opacity-70 tabular-nums">· ~{{ formatCredits(costEstimates.advanceMonth) }}</span>
                 </Button>
             </div>
 
@@ -508,6 +551,22 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 <AlertCircle class="size-4" />
                 {{ advanceError }}
             </p>
+
+            <div v-if="outOfCredits && simulation.status === 'active'" class="rounded-xl border-2 border-red-400/60 bg-red-50/50 dark:bg-red-950/20 p-4 flex items-start gap-3">
+                <Coins class="size-5 text-red-500 shrink-0 mt-0.5" aria-hidden="true" />
+                <div class="space-y-1 flex-1">
+                    <p class="text-sm font-medium">{{ $t('simulator.credits.exhaustedTitle') }}</p>
+                    <p class="text-sm text-muted-foreground">
+                        {{ $t('simulator.credits.exhaustedBody', { balance: creditBalance.toLocaleString('fr-FR'), floor: props.creditInfo.dailyRefillFloor }) }}
+                    </p>
+                </div>
+                <Button as-child size="sm" class="shrink-0 gap-1.5">
+                    <Link route="credits.index">
+                        <Coins class="size-4" aria-hidden="true" />
+                        {{ $t('simulator.credits.recharge') }}
+                    </Link>
+                </Button>
+            </div>
 
             <!-- Pending event panels (several can be active the same month) -->
             <div v-if="pendingEvents.length && !selectedTurn" class="space-y-3">
@@ -715,6 +774,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                                     <template v-if="msg.content">
                                         <div class="advisor-content" v-html="renderMd(msg.content)" />
                                         <span v-if="isAdvisorThinking && i === advisorMessages.length - 1" class="inline-block w-0.5 h-3.5 bg-foreground ml-0.5 animate-pulse align-middle" />
+                                        <p v-if="msg.credits" class="mt-1 text-xs text-muted-foreground tabular-nums">−{{ formatCredits(msg.credits) }}</p>
                                     </template>
                                     <template v-else-if="isAdvisorThinking">
                                         <span class="flex items-center gap-1 py-1">
@@ -730,13 +790,13 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
 
                     <!-- Quick actions -->
                     <div class="px-4 py-2 border-t flex gap-2 flex-wrap">
-                        <Button size="sm" variant="secondary" :disabled="isAdvisorThinking" @click="askAdvisor(t('simulator.advisor.recommendationsPrompt'))">
+                        <Button size="sm" variant="secondary" :disabled="isAdvisorThinking || outOfCredits" @click="askAdvisor(t('simulator.advisor.recommendationsPrompt'))">
                             {{ $t('simulator.advisor.recommendations') }}
                         </Button>
-                        <Button size="sm" variant="secondary" :disabled="isAdvisorThinking" @click="askAdvisor(t('simulator.advisor.risksPrompt'))">
+                        <Button size="sm" variant="secondary" :disabled="isAdvisorThinking || outOfCredits" @click="askAdvisor(t('simulator.advisor.risksPrompt'))">
                             {{ $t('simulator.advisor.risks') }}
                         </Button>
-                        <Button size="sm" variant="secondary" :disabled="isAdvisorThinking" @click="askAdvisor(t('simulator.advisor.balancePrompt'))">
+                        <Button size="sm" variant="secondary" :disabled="isAdvisorThinking || outOfCredits" @click="askAdvisor(t('simulator.advisor.balancePrompt'))">
                             {{ $t('simulator.advisor.balance') }}
                         </Button>
                     </div>
@@ -748,12 +808,15 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                             :placeholder="$t('simulator.advisor.placeholder')"
                             rows="1"
                             class="resize-none flex-1"
-                            @keydown.enter.prevent.exact="!isAdvisorThinking && advisorInput.trim() && askAdvisor(advisorInput)"
+                            @keydown.enter.prevent.exact="!isAdvisorThinking && !outOfCredits && advisorInput.trim() && askAdvisor(advisorInput)"
                         />
-                        <Button size="icon" class="shrink-0" :disabled="!advisorInput.trim() || isAdvisorThinking" @click="askAdvisor(advisorInput)">
+                        <Button size="icon" class="shrink-0" :disabled="!advisorInput.trim() || isAdvisorThinking || outOfCredits" @click="askAdvisor(advisorInput)">
                             <Send class="size-4" />
                         </Button>
                     </div>
+                    <p v-if="costEstimates.advisor" class="px-4 pb-3 -mt-2 text-xs text-muted-foreground tabular-nums">
+                        {{ $t('simulator.credits.advisorEstimate', { amount: formatCredits(costEstimates.advisor) }) }}
+                    </p>
                 </div>
             </div>
         </div>

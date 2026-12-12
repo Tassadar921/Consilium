@@ -13,3 +13,9 @@ export const updateUserValidator = vine.create({
     role: vine.enum(Object.values(UserRoleEnum)),
     enabled: vine.boolean(),
 });
+
+export const adjustCreditsValidator = vine.create({
+    // Positif : crédit ; négatif : retrait. Le zéro est refusé par le contrôleur.
+    amount: vine.number().withoutDecimals().range([-100_000, 100_000]),
+    reason: vine.string().trim().minLength(3).maxLength(200),
+});

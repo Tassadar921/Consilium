@@ -9,6 +9,7 @@ export const controllers = {
     Users: () => import('#controllers/admin/users_controller'),
   },
   Auth: () => import('#controllers/auth_controller'),
+  Credits: () => import('#controllers/credits_controller'),
   EmailVerification: () => import('#controllers/email_verification_controller'),
   ForgotPassword: () => import('#controllers/forgot_password_controller'),
   Legal: () => import('#controllers/legal_controller'),
@@ -16,5 +17,6 @@ export const controllers = {
   Profile: () => import('#controllers/profile_controller'),
   Register: () => import('#controllers/register_controller'),
   Simulator: () => import('#controllers/simulator_controller'),
+  StripeWebhook: () => import('#controllers/stripe_webhook_controller'),
   Terms: () => import('#controllers/terms_controller'),
 }

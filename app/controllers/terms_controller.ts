@@ -1,4 +1,4 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import { DateTime } from 'luxon';
 import env from '#start/env';
 

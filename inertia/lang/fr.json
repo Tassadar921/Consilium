@@ -24,11 +24,16 @@
             "rm-language": "MR . FR",
             "legal": "Mentions légales",
             "terms": "CGU"
+        },
+        "credits": {
+            "title": "Votre solde de crédits",
+            "balance": "{n} crédit | {n} crédit | {n} crédits",
+            "recharge": "Recharger mes crédits"
         }
     },
     "terms": {
         "title": "Conditions générales d'utilisation",
-        "lastUpdated": "Dernière mise à jour : juin 2025",
+        "lastUpdated": "Dernière mise à jour : décembre 2026",
         "outdatedBanner": "Les conditions générales d'utilisation ont été mises à jour. Veuillez les relire et les accepter pour continuer à utiliser votre compte.",
         "deactivatedBanner": "Votre compte a été désactivé car vous n'avez pas accepté les nouvelles CGU dans le délai imparti. Acceptez-les ci-dessous pour réactiver votre accès.",
         "reaccept": "J'accepte les nouvelles CGU",
@@ -41,13 +46,29 @@
             "title": "Accès et inscription",
             "content": "L'inscription est ouverte à toute personne majeure. Elle requiert une adresse email valide et un nom d'utilisateur. En créant un compte, vous acceptez les présentes CGU."
         },
+        "credits": {
+            "title": "Crédits",
+            "content": "Les actions du simulateur qui font appel à l'intelligence artificielle (passage au mois suivant, question au Conseiller d'État) consomment des crédits. Le coût d'une action dépend des ressources de calcul réellement utilisées : il varie selon l'avancement de la partie et la longueur de la réponse. Il est déduit du solde une fois l'action réalisée ; une action qui échoue n'est pas décomptée. Le solde peut devenir négatif à l'issue d'une action : les actions payantes sont alors suspendues jusqu'à la recharge du compte, et la partie reste sauvegardée. Des crédits de bienvenue sont offerts une seule fois par personne, après vérification de l'adresse email. Chaque jour, un solde inférieur à 15 crédits est en outre remonté gratuitement à 15 crédits, une éventuelle dette étant alors effacée ; ces conditions de gratuité peuvent évoluer. Les crédits sont une unité d'usage propre au service : ils n'ont pas de valeur monétaire et ne sont ni remboursables, ni convertibles en argent, ni transférables entre comptes, sauf au moyen de l'offre cadeau décrite ci-dessous. Les crédits achetés n'expirent pas tant que le compte existe ; ils sont perdus en cas de suppression du compte, y compris pour inactivité prolongée."
+        },
+        "payment": {
+            "title": "Achat de crédits et droit de rétractation",
+            "content": "Les crédits sont vendus par packs, dont le prix est affiché en euros avant tout paiement. L'éditeur relevant du régime de la franchise en base, la TVA n'est pas applicable (article 293 B du Code général des impôts). Le paiement est traité par notre prestataire Stripe : Consilium n'a jamais accès à vos coordonnées bancaires. Les crédits sont versés sur votre compte dès la confirmation du paiement, et une confirmation de l'achat vous est adressée par email. Les crédits sont un contenu numérique fourni sans support matériel et mis à votre disposition immédiatement : conformément à l'article L221-28 13° du Code de la consommation, vous ne bénéficiez pas du droit de rétractation dès lors que vous avez expressément demandé cette mise à disposition immédiate et renoncé à ce droit au moment de l'achat. En cas de paiement remboursé, contesté ou frauduleux, les crédits correspondants non encore consommés sont retirés du compte qui les détient, et un cadeau non encore réclamé est annulé."
+        },
+        "gifts": {
+            "title": "Offrir des crédits",
+            "content": "Lors d'un achat, vous pouvez offrir les crédits à une autre personne en indiquant son adresse email ; à défaut, ils sont versés sur votre propre compte. Si cette adresse correspond à un compte actif, les crédits y sont versés immédiatement ; sinon, le destinataire est invité par email à créer son compte et les reçoit dès la vérification de son adresse. Un cadeau non réclamé dans un délai de 6 mois est reversé sur le compte de l'acheteur ; il est perdu si ce compte a été supprimé entre-temps. Vous devez vous assurer que le destinataire accepte de recevoir cet email. Le nombre de cadeaux est limité à 5 par période de 24 heures. Un cadeau ne peut pas être annulé une fois envoyé, et l'offre ne permet pas de transférer des crédits déjà détenus."
+        },
+        "fairUse": {
+            "title": "Usage loyal",
+            "content": "Chaque personne ne peut détenir qu'un seul compte. Sont interdits : la création de comptes multiples pour obtenir plusieurs fois les crédits de bienvenue, l'utilisation d'adresses email jetables, l'automatisation des actions et toute tentative de contourner le décompte des crédits. Ces pratiques peuvent entraîner le retrait des crédits obtenus indûment et la suspension du compte."
+        },
         "data": {
             "title": "Données personnelles",
-            "content": "L'adresse email et le nom d'utilisateur sont utilisés uniquement pour la connexion à votre compte. Ils ne sont jamais partagés avec des tiers. Vous pouvez demander la suppression de votre compte et de vos données à tout moment depuis votre profil."
+            "content": "Votre adresse email et votre nom d'utilisateur servent à la gestion de votre compte. Le contenu de vos parties (réformes annoncées, questions au Conseiller) est transmis à notre sous-traitant Anthropic, qui fournit le modèle d'intelligence artificielle, dans le seul but de générer les réponses du simulateur ; Anthropic s'interdit d'entraîner ses modèles sur ces données. Vos données ne sont jamais vendues ni utilisées à des fins publicitaires. Le détail des traitements figure dans la page Mentions légales & données personnelles."
         },
         "account": {
             "title": "Suppression du compte",
-            "content": "Vous pouvez supprimer votre compte à tout moment depuis votre espace profil. La suppression est immédiate et définitive : toutes vos données personnelles sont effacées."
+            "content": "Vous pouvez supprimer votre compte à tout moment depuis votre espace profil, et exporter auparavant l'ensemble de vos données. La suppression est immédiate et définitive : votre compte, vos parties et votre historique de crédits sont effacés, et le solde de crédits restant est perdu sans remboursement. Seules subsistent, détachées de votre compte, des statistiques d'utilisation anonymes, les pièces comptables que la loi impose de conserver et une empreinte non réversible de votre adresse email qui empêche d'obtenir à nouveau les crédits de bienvenue."
         },
         "responsibility": {
             "title": "Responsabilité",
@@ -59,7 +80,7 @@
         },
         "law": {
             "title": "Droit applicable",
-            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, les tribunaux français seront seuls compétents."
+            "content": "Les présentes CGU sont soumises au droit français. En cas de litige, adressez d'abord une réclamation écrite à l'éditeur ; à défaut de solution amiable, vous pouvez recourir gratuitement à un médiateur de la consommation (voir les mentions légales). À défaut, les tribunaux français sont compétents, sous réserve des règles protectrices dont bénéficie le consommateur."
         }
     },
     "auth": {
@@ -132,9 +153,10 @@
         "deleteAccount": "Supprimer mon compte",
         "deleteAccountConfirm": {
             "title": "Supprimer le compte",
-            "description": "Cette action est irréversible. Votre compte et toutes vos données seront définitivement supprimés.",
+            "description": "Cette action est irréversible. Votre compte, vos parties et vos données seront définitivement supprimés. Pensez à exporter vos données avant si vous souhaitez les conserver.",
             "cancel": "Annuler",
-            "confirm": "Supprimer"
+            "confirm": "Supprimer",
+            "credits": "Votre solde de {n} crédit sera perdu : les crédits ne sont pas remboursables. | Votre solde de {n} crédit sera perdu : les crédits ne sont pas remboursables. | Votre solde de {n} crédits sera perdu : les crédits ne sont pas remboursables."
         }
     },
     "errors": {
@@ -166,6 +188,37 @@
                 "notePlaceholder": "Ex : mise à jour RGPD juin 2025",
                 "cancel": "Annuler",
                 "confirm": "Invalider"
+            },
+            "margin": {
+                "title": "Marge sur les {days} derniers jours",
+                "hint": "Valeur des crédits débités au prix catalogue (sans TVA, franchise en base), face au coût réel facturé par Anthropic (marge appliquée : ×{multiplier}). Les appels ratés sont à notre charge.",
+                "calls": "Appels à l'IA",
+                "failed": "dont {n} ratés (non facturés)",
+                "cost": "Coût réel",
+                "value": "Valeur des crédits débités",
+                "margin": "Marge brute",
+                "empty": "Aucun appel à l'IA sur la période.",
+                "freeCredits": "Crédits gratuits distribués sur la période :",
+                "actions": {
+                    "advance_month": "Mois suivant",
+                    "advisor": "Conseiller d'État"
+                },
+                "table": {
+                    "action": "Action",
+                    "calls": "Appels",
+                    "avgCost": "Coût moyen",
+                    "avgCredits": "Crédits moyens",
+                    "failedCost": "Coût des échecs",
+                    "margin": "Marge"
+                },
+                "revenue": "Encaissé (Stripe)",
+                "sales": "{n} vente(s), avant frais Stripe"
+            },
+            "topSimulations": {
+                "title": "Parties les plus coûteuses",
+                "simulation": "Partie",
+                "player": "Joueur",
+                "credits": "Crédits débités"
             }
         },
         "users": {
@@ -201,16 +254,50 @@
                         "admin": "Administrateur",
                         "user": "Utilisateur"
                     }
+                },
+                "credits": {
+                    "title": "Crédits",
+                    "usage": "{calls} appels à l'IA · {credits} crédits débités · coût réel {cost}",
+                    "amount": "Montant",
+                    "reason": "Motif",
+                    "reasonPlaceholder": "Ex : geste commercial suite à un bug",
+                    "submit": "Appliquer",
+                    "hint": "Montant positif pour créditer, négatif pour retirer (abus, contestation). Le motif et votre identifiant sont enregistrés.",
+                    "empty": "Aucun mouvement de crédits.",
+                    "table": {
+                        "date": "Date",
+                        "type": "Type",
+                        "description": "Motif",
+                        "amount": "Montant",
+                        "balanceAfter": "Solde après"
+                    }
                 }
             }
+        },
+        "creditTypes": {
+            "signup_bonus": "Bonus de bienvenue",
+            "consumption": "Consommation",
+            "purchase": "Achat",
+            "gift_received": "Cadeau reçu",
+            "gift_returned": "Cadeau non réclamé (retour)",
+            "daily_refill": "Recharge quotidienne",
+            "admin_grant": "Ajustement admin",
+            "refund": "Remboursement"
         }
     },
     "legal": {
         "title": "Mentions légales",
         "editor": {
             "title": "Éditeur du site",
-            "label": "site édité à titre personnel",
-            "contact": "Contact"
+            "label": "Entrepreneur individuel (EI), micro-entreprise",
+            "contact": "Contact",
+            "address": "Adresse",
+            "siret": "SIRET"
+        },
+        "mediation": {
+            "title": "Médiation de la consommation",
+            "content": "Conformément aux articles L611-1 et suivants du Code de la consommation, en cas de litige non résolu après une réclamation écrite adressée à l'éditeur, vous pouvez recourir gratuitement à un médiateur de la consommation parmi ceux référencés sur",
+            "link": "la liste officielle des médiateurs"
         },
         "hosting": {
             "title": "Hébergement",
@@ -231,11 +318,14 @@
         "data": {
             "title": "Données personnelles",
             "visitors": "Les visiteurs non connectés ne font l'objet d'aucune collecte de données personnelles.",
-            "members": "Les membres inscrits fournissent une adresse e-mail et un nom d'utilisateur, utilisés uniquement pour la connexion à leur compte. Ces données ne sont pas partagées avec des tiers.",
-            "basis": "Base légale du traitement : exécution du contrat (art. 6(1)(b) RGPD) pour la fourniture du service.",
-            "retention": "Les données sont conservées jusqu'à la suppression du compte. Les comptes inactifs depuis 3 ans (aucune connexion) font l'objet d'un email de prévention, puis sont supprimés 30 jours après si aucune connexion n'a eu lieu entre-temps.",
+            "members": "Les membres inscrits fournissent une adresse email et un nom d'utilisateur, utilisés pour la gestion de leur compte. Sont également conservés le contenu de leurs parties, l'historique de leurs crédits et le détail de leur consommation (nombre de tokens et coût de chaque action d'intelligence artificielle).",
+            "basis": "Bases légales : exécution du contrat (art. 6(1)(b) RGPD) pour la fourniture du service et la gestion des crédits ; intérêt légitime (art. 6(1)(f)) pour la prévention des abus ; obligation légale (art. 6(1)(c)) pour la conservation des pièces comptables.",
+            "retention": "Les données du compte sont conservées jusqu'à sa suppression. Les comptes inactifs depuis 3 ans (aucune connexion) font l'objet d'un email de prévention, puis sont supprimés 30 jours après si aucune connexion n'a eu lieu entre-temps. Après suppression, seules subsistent des statistiques de consommation anonymisées, les traces de paiement (10 ans, art. L123-22 du Code de commerce) et les empreintes décrites ci-dessus, pour leur durée propre.",
             "rights": "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression, de portabilité, d'opposition et de limitation du traitement de vos données. Pour exercer ces droits, contactez-nous à l'adresse : ",
-            "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (www.cnil.fr)."
+            "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (www.cnil.fr).",
+            "processors": "Sous-traitants : le contenu des parties est transmis à Anthropic Ireland, Limited (Irlande), qui fournit le modèle d'intelligence artificielle Claude, uniquement pour générer les réponses du simulateur. Anthropic s'interdit contractuellement d'entraîner ses modèles sur ces données. Le traitement peut avoir lieu aux États-Unis : ce transfert hors de l'Union européenne est encadré par les clauses contractuelles types de la Commission européenne, intégrées à l'accord de traitement des données d'Anthropic. Les paiements sont traités par Stripe Payments Europe Ltd (Irlande), qui collecte directement les données bancaires. Le taux de change appliqué au calcul des coûts est lu auprès de la Banque centrale européenne, sans transmission de donnée personnelle.",
+            "antiAbuse": "Lutte contre les abus : pour que les crédits de bienvenue ne soient attribués qu'une fois par personne, nous conservons une empreinte cryptographique non réversible de l'adresse email (3 ans) et de l'adresse IP utilisée lors de l'activation du compte (30 jours). Ces empreintes ne permettent pas de retrouver l'adresse d'origine.",
+            "gifts": "Cadeaux : l'adresse email du destinataire d'un cadeau, fournie par l'acheteur, sert uniquement à le prévenir et à lui verser les crédits. Elle est effacée dès que le cadeau est réclamé ou, à défaut, à son expiration (6 mois). Base légale : exécution du contrat conclu avec l'acheteur."
         }
     },
     "simulator": {
@@ -328,6 +418,47 @@
             "recommendationsPrompt": "Analyse la situation actuelle et donne-moi tes recommandations prioritaires pour les prochains mois.",
             "risksPrompt": "Quels sont les principaux risques pour les 3 prochains mois ? Cite des exemples concrets.",
             "balancePrompt": "Évalue l'impact des décisions passées sur les indicateurs actuels. Qu'est-ce qui a bien fonctionné et qu'est-ce qui a échoué ?"
+        },
+        "credits": {
+            "exhaustedTitle": "Votre solde de crédits est épuisé",
+            "exhaustedBody": "Solde actuel : {balance} crédits. Chaque jour, votre solde est remonté gratuitement à {floor} crédits : revenez demain, ou rechargez votre compte pour continuer dès maintenant. Votre partie est sauvegardée.",
+            "amount": "{n} crédit | {n} crédit | {n} crédits",
+            "charged": "Mois simulé : −{amount}",
+            "advisorEstimate": "Environ {amount} par question (le coût augmente avec la longueur de la partie).",
+            "recharge": "Recharger"
+        }
+    },
+    "credits": {
+        "title": "Recharger mes crédits",
+        "balance": "Solde actuel : {n} crédits",
+        "intro": "Chaque action dans une partie (passer au mois suivant, interroger le Conseiller d'État) consomme des crédits selon son coût réel. Choisissez un pack :",
+        "unavailable": "Les packs ne peuvent pas être chargés pour le moment. Réessayez dans quelques minutes.",
+        "pack": {
+            "credits": "{n} crédits",
+            "bonus": "+{n} % offerts"
+        },
+        "gift": {
+            "toggle": "Offrir ces crédits à quelqu'un",
+            "hint": "Les crédits seront versés sur le compte associé à cette adresse, ou dès que son titulaire en créera un. Non réclamés sous {months} mois, ils vous reviennent. Limite : {max} cadeaux par 24 heures.",
+            "email": "Email du destinataire",
+            "emailConfirmation": "Confirmez l'email",
+            "message": "Message (facultatif)",
+            "messagePlaceholder": "Bonne chance, Président !"
+        },
+        "waiver": "Je demande la livraison immédiate des crédits et je reconnais perdre mon droit de rétractation dès cette livraison (art. L221-28 13° du Code de la consommation).",
+        "terms": "En payant, vous acceptez les",
+        "termsLink": "conditions générales d'utilisation",
+        "pay": "Payer {amount}",
+        "secure": "Paiement sécurisé par Stripe. Vous serez redirigé vers sa page de paiement.",
+        "success": {
+            "title": "Merci pour votre achat !",
+            "paid": "{n} crédits ont été ajoutés à votre compte.",
+            "paidGift": "Votre cadeau de {n} crédits a été envoyé. Le destinataire est prévenu par email.",
+            "pending": "Votre paiement est en cours de confirmation. Les crédits apparaîtront dans quelques instants ; un email de confirmation vous sera envoyé.",
+            "reversed": "Ce paiement a été remboursé ou contesté.",
+            "balance": "Nouveau solde : {n} crédits",
+            "play": "Reprendre ma partie",
+            "buyMore": "Retour aux packs"
         }
     }
 }

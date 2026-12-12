@@ -7,6 +7,197 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm';
 import { DateTime } from 'luxon';
 
+export class AiUsageLogSchema extends BaseModel {
+    static $columns = [
+        'action',
+        'cacheCreationInputTokens',
+        'cacheReadInputTokens',
+        'costMicroUsd',
+        'createdAt',
+        'creditsCharged',
+        'id',
+        'inputTokens',
+        'model',
+        'outputTokens',
+        'simulationId',
+        'succeeded',
+        'usdToEur',
+        'userId',
+    ] as const;
+    $columns = AiUsageLogSchema.$columns;
+    @column()
+    declare action: string;
+    @column()
+    declare cacheCreationInputTokens: number;
+    @column()
+    declare cacheReadInputTokens: number;
+    @column()
+    declare costMicroUsd: number;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column()
+    declare creditsCharged: number;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare inputTokens: number;
+    @column()
+    declare model: string;
+    @column()
+    declare outputTokens: number;
+    @column()
+    declare simulationId: string | null;
+    @column()
+    declare succeeded: boolean;
+    @column()
+    declare usdToEur: number;
+    @column()
+    declare userId: string | null;
+}
+
+export class CreditGiftSchema extends BaseModel {
+    static $columns = [
+        'amount',
+        'buyerUserId',
+        'claimedAt',
+        'createdAt',
+        'expiresAt',
+        'id',
+        'message',
+        'paymentReference',
+        'recipientEmail',
+        'recipientUserId',
+        'returnedAt',
+        'status',
+        'updatedAt',
+    ] as const;
+    $columns = CreditGiftSchema.$columns;
+    @column()
+    declare amount: number;
+    @column()
+    declare buyerUserId: string | null;
+    @column.dateTime()
+    declare claimedAt: DateTime | null;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column.dateTime()
+    declare expiresAt: DateTime;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare message: string | null;
+    @column()
+    declare paymentReference: string | null;
+    @column()
+    declare recipientEmail: string | null;
+    @column()
+    declare recipientUserId: string | null;
+    @column.dateTime()
+    declare returnedAt: DateTime | null;
+    @column()
+    declare status: string;
+    @column.dateTime({ autoCreate: true, autoUpdate: true })
+    declare updatedAt: DateTime | null;
+}
+
+export class CreditPurchaseSchema extends BaseModel {
+    static $columns = [
+        'amountCents',
+        'createdAt',
+        'creditGiftId',
+        'credits',
+        'currency',
+        'giftMessage',
+        'giftRecipientEmail',
+        'id',
+        'lookupKey',
+        'paidAt',
+        'reversedAt',
+        'status',
+        'stripeCheckoutSessionId',
+        'stripePaymentIntentId',
+        'termsVersionAt',
+        'updatedAt',
+        'userId',
+        'withdrawalWaiverAt',
+    ] as const;
+    $columns = CreditPurchaseSchema.$columns;
+    @column()
+    declare amountCents: number;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column()
+    declare creditGiftId: string | null;
+    @column()
+    declare credits: number;
+    @column()
+    declare currency: string;
+    @column()
+    declare giftMessage: string | null;
+    @column()
+    declare giftRecipientEmail: string | null;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare lookupKey: string;
+    @column.dateTime()
+    declare paidAt: DateTime | null;
+    @column.dateTime()
+    declare reversedAt: DateTime | null;
+    @column()
+    declare status: string;
+    @column()
+    declare stripeCheckoutSessionId: string | null;
+    @column()
+    declare stripePaymentIntentId: string | null;
+    @column.dateTime()
+    declare termsVersionAt: DateTime | null;
+    @column.dateTime({ autoCreate: true, autoUpdate: true })
+    declare updatedAt: DateTime | null;
+    @column()
+    declare userId: string | null;
+    @column.dateTime()
+    declare withdrawalWaiverAt: DateTime;
+}
+
+export class CreditTransactionSchema extends BaseModel {
+    static $columns = ['aiUsageLogId', 'amount', 'balanceAfter', 'createdAt', 'description', 'id', 'metadata', 'type', 'userId'] as const;
+    $columns = CreditTransactionSchema.$columns;
+    @column()
+    declare aiUsageLogId: string | null;
+    @column()
+    declare amount: number;
+    @column()
+    declare balanceAfter: number;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column()
+    declare description: string | null;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare metadata: any | null;
+    @column()
+    declare type: string;
+    @column()
+    declare userId: string | null;
+}
+
+export class SignupBonusClaimSchema extends BaseModel {
+    static $columns = ['createdAt', 'emailHash', 'id', 'ipHash', 'userId'] as const;
+    $columns = SignupBonusClaimSchema.$columns;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column()
+    declare emailHash: string;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare ipHash: string | null;
+    @column()
+    declare userId: string | null;
+}
+
 export class SimulationAnnouncementSchema extends BaseModel {
     static $columns = ['aiContext', 'announcedAtMonth', 'createdAt', 'effectiveMonth', 'id', 'immediateReaction', 'reactionIndicators', 'simulationId', 'status', 'text', 'updatedAt'] as const;
     $columns = SimulationAnnouncementSchema.$columns;
@@ -117,12 +308,14 @@ export class UserTokenSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-    static $columns = ['acceptedTermsAt', 'createdAt', 'deletionWarningSentAt', 'email', 'enabled', 'id', 'lastLoginAt', 'password', 'role', 'updatedAt', 'username'] as const;
+    static $columns = ['acceptedTermsAt', 'createdAt', 'creditBalance', 'deletionWarningSentAt', 'email', 'enabled', 'id', 'lastLoginAt', 'password', 'role', 'updatedAt', 'username'] as const;
     $columns = UserSchema.$columns;
     @column.dateTime()
     declare acceptedTermsAt: DateTime | null;
     @column.dateTime({ autoCreate: true })
     declare createdAt: DateTime;
+    @column()
+    declare creditBalance: number;
     @column.dateTime()
     declare deletionWarningSentAt: DateTime | null;
     @column()

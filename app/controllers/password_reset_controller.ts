@@ -1,4 +1,4 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import logger from '@adonisjs/core/services/logger';
 import UserTokenRepository from '#repositories/user_token_repository';
 import UserTokenTypeEnum from '#types/enum/user_token_type_enum';

@@ -1,10 +1,17 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import logger from '@adonisjs/core/services/logger';
 import UserTransformer from '#transformers/user_transformer';
 import { updateProfileValidator } from '#validators/profile';
 import PasswordResetService from '#services/password_reset_service';
+import UserDataExportService from '#services/user_data_export_service';
+import AccountDeletionService from '#services/account_deletion_service';
 
 export default class ProfileController {
+    constructor(
+        private readonly exportService: UserDataExportService = new UserDataExportService(),
+        private readonly deletionService: AccountDeletionService = new AccountDeletionService()
+    ) {}
+
     public async show({ inertia, auth }: HttpContext) {
         const user = auth.user!;
         return inertia.render('profile', {
@@ -15,18 +22,8 @@ export default class ProfileController {
     public async exportData({ auth, response }: HttpContext) {
         const user = auth.user!;
 
-        const data = {
-            export_date: new Date().toISOString(),
-            account: {
-                id: user.id,
-                username: user.username,
-                email: user.email,
-                created_at: user.createdAt.toISO(),
-                updated_at: user.updatedAt?.toISO() ?? null,
-            },
-        };
-
-        const filename = `export-${user.username}-${new Date().toISOString().slice(0, 10)}.json`;
+        const data = await this.exportService.build(user);
+        const filename = this.exportService.filename(user);
         response.header('Content-Disposition', `attachment; filename="${filename}"`);
         response.header('Content-Type', 'application/json');
         return response.send(JSON.stringify(data, null, 2));
@@ -48,7 +45,7 @@ export default class ProfileController {
 
         try {
             await auth.use('web').logout();
-            await user.delete();
+            await this.deletionService.delete(user);
             session.flash('success', i18n.t('messages.profile.destroy.success'));
         } catch (e) {
             logger.error({ err: e }, 'profile.destroy failed');

@@ -54,7 +54,7 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
             errors: ctx.inertia.always(this.getValidationErrors(ctx)),
             flash: ctx.inertia.always({
                 error: error ?? session?.flashMessages.get('error'),
-                success: session?.flashMessages.get('success'),
+                success: session?.flashMessages.get('success') ?? ctx.creditNotice,
                 requireTermsAcceptance: session?.flashMessages.get('requireTermsAcceptance') ?? false,
             }),
             user: ctx.inertia.always(auth?.user ? new UserTransformer(auth.user).toObject() : undefined),

@@ -23,6 +23,9 @@ export default await Env.create(new URL('../', import.meta.url), {
     APP_KEY: Env.schema.secret(),
     APP_URL: Env.schema.string(),
     SITE_EDITOR_NAME: Env.schema.string(),
+    STRIPE_SECRET_KEY: Env.schema.string(),
+    // Optionnel en local tant que `stripe listen` ne tourne pas : sans lui, le webhook refuse tout événement.
+    STRIPE_WEBHOOK_SECRET: Env.schema.string.optional(),
 
     // Session
     SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),

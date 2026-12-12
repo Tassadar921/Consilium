@@ -57,7 +57,16 @@ export interface ApiDefinition {
       show: typeof routes['admin.users.show']
       export: typeof routes['admin.users.export']
       update: typeof routes['admin.users.update']
+      adjustCredits: typeof routes['admin.users.adjustCredits']
     }
+  }
+  credits: {
+    index: typeof routes['credits.index']
+    checkout: typeof routes['credits.checkout']
+    success: typeof routes['credits.success']
+  }
+  stripe: {
+    webhook: typeof routes['stripe.webhook']
   }
   legal: {
     show: typeof routes['legal.show']

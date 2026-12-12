@@ -5,7 +5,7 @@ import { loginThrottle, loginEmailThrottle, registerThrottle, forgotPasswordThro
 
 router.on('/').renderInertia('home', {}).as('home');
 
-router.get('/simulation', [controllers.Simulator, 'index']).as('simulator.index').use([middleware.auth(), middleware.terms()]);
+router.get('/simulation', [controllers.Simulator, 'index']).as('simulator.index').use([middleware.auth(), middleware.terms(), middleware.dailyRefill()]);
 router.post('/simulation', [controllers.Simulator, 'store']).as('simulator.store').use([middleware.auth(), middleware.terms()]);
 
 router
@@ -21,7 +21,7 @@ router
         router.delete('/', [controllers.Simulator, 'destroy']).as('simulator.destroy');
     })
     .prefix('/simulation/:id')
-    .use([middleware.auth(), middleware.terms(), middleware.simulationOwner()]);
+    .use([middleware.auth(), middleware.terms(), middleware.simulationOwner(), middleware.dailyRefill()]);
 
 router.get('/password-reset', [controllers.PasswordReset, 'show']).as('password.reset.show');
 router.post('/password-reset', [controllers.PasswordReset, 'update']).as('password.reset.update').use(passwordResetThrottle);
@@ -55,9 +55,15 @@ router
         router.get('/users/:id', [controllers.admin.Users, 'show']).as('admin.users.show');
         router.get('/users/:id/export', [controllers.admin.Users, 'exportData']).as('admin.users.export');
         router.put('/users/:id', [controllers.admin.Users, 'update']).as('admin.users.update');
+        router.post('/users/:id/credits', [controllers.admin.Users, 'adjustCredits']).as('admin.users.adjustCredits');
     })
     .prefix('/admin')
     .use([middleware.auth(), middleware.admin()]);
+
+router.get('/credits', [controllers.Credits, 'index']).as('credits.index').use([middleware.auth(), middleware.terms()]);
+router.post('/credits/checkout', [controllers.Credits, 'checkout']).as('credits.checkout').use([middleware.auth(), middleware.terms()]);
+router.get('/credits/success', [controllers.Credits, 'success']).as('credits.success').use(middleware.auth());
+router.post('/stripe/webhook', [controllers.StripeWebhook, 'handle']).as('stripe.webhook');
 
 router.get('/legal', [controllers.Legal, 'show']).as('legal.show');
 router.get('/terms', [controllers.Terms, 'show']).as('terms.show');

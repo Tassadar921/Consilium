@@ -1,8 +1,9 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import logger from '@adonisjs/core/services/logger';
 import UserRepository from '#repositories/user_repository';
 import { registerValidator } from '#validators/register';
 import EmailVerificationService from '#services/email_verification_service';
+import { isDisposableEmail } from 'disposable-email-domains-js';
 
 export default class RegisterController {
     constructor(private readonly userRepository: UserRepository = new UserRepository()) {}
@@ -29,6 +30,11 @@ export default class RegisterController {
 
         if (password !== passwordConfirmation) {
             session.flash('error', i18n.t('messages.register.passwordMismatch'));
+            return response.redirect().back();
+        }
+
+        if (isDisposableEmail(email)) {
+            session.flash('error', i18n.t('messages.register.disposableEmail'));
             return response.redirect().back();
         }
 

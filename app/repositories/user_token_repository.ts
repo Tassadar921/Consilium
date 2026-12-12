@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { DateTime } from 'luxon';
 import UserToken from '#models/user_token';
-import UserTokenTypeEnum from '#types/enum/user_token_type_enum';
+import type UserTokenTypeEnum from '#types/enum/user_token_type_enum';
 
 export default class UserTokenRepository {
     private static hash(token: string): string {

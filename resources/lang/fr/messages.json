@@ -9,6 +9,11 @@
             "update": {
                 "success": "Utilisateur mis à jour avec succès",
                 "error": "Erreur lors de la mise à jour de l'utilisateur"
+            },
+            "credits": {
+                "success": "Solde ajusté de {amount} crédits. Nouveau solde : {balance} crédits.",
+                "error": "Erreur lors de l'ajustement du solde.",
+                "zero": "Le montant doit être différent de zéro."
             }
         }
     },
@@ -39,6 +44,41 @@
             "cta": "Me connecter pour conserver mon compte",
             "ignore": "Si vous ne souhaitez pas conserver votre compte, vous n'avez rien à faire.",
             "footer": "Cet email a été envoyé automatiquement par Consilium (consilium.fr). Merci de ne pas y répondre directement."
+        },
+        "gift": {
+            "footer": "Cet email a été envoyé automatiquement par Consilium (consilium.fr). Merci de ne pas y répondre directement.",
+            "received": {
+                "subject": "{buyer} vous offre {amount} crédits sur Consilium",
+                "greeting": "Bonjour,",
+                "body1": "{buyer} vous a offert {amount} crédits sur Consilium. Ils sont déjà disponibles sur votre compte.",
+                "body2": "Ils vous permettent de poursuivre vos simulations : passage au mois suivant, questions au Conseiller d'État…",
+                "cta": "Reprendre ma simulation"
+            },
+            "invitation": {
+                "subject": "{buyer} vous offre {amount} crédits sur Consilium",
+                "greeting": "Bonjour,",
+                "body1": "{buyer} vous a offert {amount} crédits sur Consilium, le simulateur de gouvernance de la France : annoncez vos réformes et découvrez leurs effets, mois après mois.",
+                "body2": "Créez votre compte avec cette adresse email : les crédits vous seront versés dès sa vérification. Ce cadeau vous attend jusqu'au {expiresAt}. Si vous ne connaissez pas l'expéditeur, ignorez simplement cet email.",
+                "cta": "Créer mon compte"
+            },
+            "returned": {
+                "subject": "Votre cadeau de {amount} crédits vous a été rendu",
+                "greeting": "Bonjour {username},",
+                "body1": "Les {amount} crédits que vous aviez offerts à {recipient} n'ont pas été réclamés à temps.",
+                "body2": "Ils ont été reversés sur votre compte Consilium.",
+                "cta": "Voir mes simulations"
+            }
+        },
+        "purchase": {
+            "subject": "Confirmation de votre achat de {credits} crédits",
+            "greeting": "Bonjour {username},",
+            "body": "Merci pour votre achat : {credits} crédits ont été ajoutés à votre compte Consilium.",
+            "bodyGift": "Merci pour votre achat : votre cadeau de {credits} crédits a été envoyé. Le destinataire est prévenu par email.",
+            "receipt": "Récapitulatif — Pack de {credits} crédits Consilium · Montant payé : {amount} · {vat} · Date : {date} · Référence : {reference}.",
+            "seller": "Vendeur : {editor}, {address}, SIRET {siret}.",
+            "waiver": "Comme vous l'avez demandé lors de la commande, les crédits vous ont été livrés immédiatement. Vous avez ainsi expressément renoncé à votre droit de rétractation, conformément à l'article L221-28 13° du Code de la consommation.",
+            "cta": "Jouer",
+            "terms": "Conditions générales d'utilisation"
         }
     },
     "passwordReset": {
@@ -68,12 +108,15 @@
         "emailTaken": "Cette adresse email est déjà utilisée.",
         "termsRequired": "Vous devez accepter les CGU pour créer un compte.",
         "success": "Compte créé ! Vérifiez votre boîte mail pour activer votre compte.",
-        "error": "Une erreur est survenue lors de la création du compte, veuillez réessayer."
+        "error": "Une erreur est survenue lors de la création du compte, veuillez réessayer.",
+        "disposableEmail": "Les adresses email jetables ne sont pas acceptées. Merci d'utiliser votre adresse habituelle."
     },
     "emailVerification": {
         "invalidToken": "Ce lien de vérification est invalide ou a expiré.",
         "success": "Votre compte est activé. Bienvenue !",
-        "error": "Une erreur est survenue lors de l'activation du compte."
+        "error": "Une erreur est survenue lors de l'activation du compte.",
+        "successWithoutBonus": "Votre compte est activé. Bienvenue ! Les crédits de bienvenue ne sont offerts qu'une fois par personne : ils ont déjà été attribués à cette adresse email ou depuis votre connexion internet.",
+        "gifts": "Vous avez aussi reçu {credits} crédits en cadeau !"
     },
     "auth": {
         "login": {
@@ -83,6 +126,17 @@
         },
         "logout": {
             "success": "Vous avez été déconnecté"
+        }
+    },
+    "credits": {
+        "insufficient": "Votre solde de crédits est épuisé. Rechargez votre compte pour poursuivre votre mandat.",
+        "actionInProgress": "Une action est déjà en cours. Patientez qu'elle se termine.",
+        "dailyRefill": "Recharge quotidienne : {granted} crédits offerts, votre solde est de {balance} crédits.",
+        "checkout": {
+            "self_gift": "Vous ne pouvez pas vous offrir des crédits : décochez l'option cadeau pour recharger votre propre compte.",
+            "daily_limit": "Vous avez atteint la limite de {max} cadeaux par 24 heures. Réessayez plus tard.",
+            "unknown_pack": "Ce pack n'est plus disponible. Choisissez-en un autre.",
+            "unavailable": "Le paiement est momentanément indisponible. Réessayez dans quelques minutes."
         }
     }
 }
