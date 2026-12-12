@@ -149,8 +149,11 @@ export default class CreditService {
         return result;
     }
 
-    /** Met à jour le solde et inscrit le mouvement au registre, dans la même transaction. */
-    private async applyMovement(
+    /**
+     * Met à jour le solde et inscrit le mouvement au registre, dans la transaction fournie.
+     * Public pour les services qui composent leurs propres transactions (cadeaux, paiements).
+     */
+    async applyMovement(
         trx: TransactionClientContract,
         userId: string,
         amount: number,

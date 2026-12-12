@@ -52,6 +52,15 @@ const creditsConfig = {
         timezone: 'Europe/Paris',
     },
 
+    /** Cadeaux : crédits achetés pour une autre personne, désignée par son email. */
+    gifts: {
+        /** Un cadeau non réclamé dans ce délai revient à l'acheteur. */
+        expiryMonths: 6,
+        /** Plafond de cadeaux par acheteur sur 24 h (limite l'usage de cartes volées). */
+        maxPerBuyerPerDay: 5,
+        messageMaxLength: 300,
+    },
+
     /** Durée de vie maximale (secondes) du verrou « une action IA à la fois » par joueur. */
     actionLockTtlSeconds: 300,
 

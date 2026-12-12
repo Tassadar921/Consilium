@@ -36,6 +36,14 @@ export default class CronProvider {
             } catch (e) {
                 logger.error({ err: e }, 'cron: signup bonus fingerprint purge failed');
             }
+
+            try {
+                const { default: GiftService } = await import('#services/gift_service');
+                const result = await new GiftService().returnExpired();
+                logger.info(result, 'cron: expired gifts returned to buyers');
+            } catch (e) {
+                logger.error({ err: e }, 'cron: expired gift return failed');
+            }
         });
 
         logger.info('cron: scheduled inactive account cleanup and fingerprint purge at 03:00 daily');

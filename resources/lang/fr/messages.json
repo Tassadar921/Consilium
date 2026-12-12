@@ -44,6 +44,30 @@
             "cta": "Me connecter pour conserver mon compte",
             "ignore": "Si vous ne souhaitez pas conserver votre compte, vous n'avez rien à faire.",
             "footer": "Cet email a été envoyé automatiquement par Consilium (consilium.fr). Merci de ne pas y répondre directement."
+        },
+        "gift": {
+            "footer": "Cet email a été envoyé automatiquement par Consilium (consilium.fr). Merci de ne pas y répondre directement.",
+            "received": {
+                "subject": "{buyer} vous offre {amount} crédits sur Consilium",
+                "greeting": "Bonjour,",
+                "body1": "{buyer} vous a offert {amount} crédits sur Consilium. Ils sont déjà disponibles sur votre compte.",
+                "body2": "Ils vous permettent de poursuivre vos simulations : passage au mois suivant, questions au Conseiller d'État…",
+                "cta": "Reprendre ma simulation"
+            },
+            "invitation": {
+                "subject": "{buyer} vous offre {amount} crédits sur Consilium",
+                "greeting": "Bonjour,",
+                "body1": "{buyer} vous a offert {amount} crédits sur Consilium, le simulateur de gouvernance de la France : annoncez vos réformes et découvrez leurs effets, mois après mois.",
+                "body2": "Créez votre compte avec cette adresse email : les crédits vous seront versés dès sa vérification. Ce cadeau vous attend jusqu'au {expiresAt}. Si vous ne connaissez pas l'expéditeur, ignorez simplement cet email.",
+                "cta": "Créer mon compte"
+            },
+            "returned": {
+                "subject": "Votre cadeau de {amount} crédits vous a été rendu",
+                "greeting": "Bonjour {username},",
+                "body1": "Les {amount} crédits que vous aviez offerts à {recipient} n'ont pas été réclamés à temps.",
+                "body2": "Ils ont été reversés sur votre compte Consilium.",
+                "cta": "Voir mes simulations"
+            }
         }
     },
     "passwordReset": {
@@ -80,7 +104,8 @@
         "invalidToken": "Ce lien de vérification est invalide ou a expiré.",
         "success": "Votre compte est activé. Bienvenue !",
         "error": "Une erreur est survenue lors de l'activation du compte.",
-        "successWithoutBonus": "Votre compte est activé. Bienvenue ! Les crédits de bienvenue ne sont offerts qu'une fois par personne : ils ont déjà été attribués à cette adresse email ou depuis votre connexion internet."
+        "successWithoutBonus": "Votre compte est activé. Bienvenue ! Les crédits de bienvenue ne sont offerts qu'une fois par personne : ils ont déjà été attribués à cette adresse email ou depuis votre connexion internet.",
+        "gifts": "Vous avez aussi reçu {credits} crédits en cadeau !"
     },
     "auth": {
         "login": {

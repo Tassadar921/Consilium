@@ -55,7 +55,7 @@ function accept() {
                 <p class="text-xs text-slate-400 dark:text-slate-500">{{ t('terms.lastUpdated') }}</p>
             </div>
 
-            <section v-for="section in ['object', 'access', 'credits', 'payment', 'fairUse', 'data', 'account', 'responsibility', 'changes', 'law']" :key="section" class="space-y-2">
+            <section v-for="section in ['object', 'access', 'credits', 'payment', 'gifts', 'fairUse', 'data', 'account', 'responsibility', 'changes', 'law']" :key="section" class="space-y-2">
                 <h2 class="font-semibold text-slate-700 dark:text-slate-200">{{ t(`terms.${section}.title`) }}</h2>
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t(`terms.${section}.content`) }}</p>
             </section>

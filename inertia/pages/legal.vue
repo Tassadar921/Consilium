@@ -67,6 +67,7 @@ const props = defineProps<{ editorName: string; contactEmail: string }>();
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.visitors') }}</p>
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.members') }}</p>
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.processors') }}</p>
+                <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.gifts') }}</p>
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.antiAbuse') }}</p>
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.basis') }}</p>
                 <p class="text-sm text-slate-600 dark:text-slate-400">{{ t('legal.data.retention') }}</p>

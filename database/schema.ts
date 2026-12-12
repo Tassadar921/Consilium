@@ -55,6 +55,51 @@ export class AiUsageLogSchema extends BaseModel {
     declare userId: string | null;
 }
 
+export class CreditGiftSchema extends BaseModel {
+    static $columns = [
+        'amount',
+        'buyerUserId',
+        'claimedAt',
+        'createdAt',
+        'expiresAt',
+        'id',
+        'message',
+        'paymentReference',
+        'recipientEmail',
+        'recipientUserId',
+        'returnedAt',
+        'status',
+        'updatedAt',
+    ] as const;
+    $columns = CreditGiftSchema.$columns;
+    @column()
+    declare amount: number;
+    @column()
+    declare buyerUserId: string | null;
+    @column.dateTime()
+    declare claimedAt: DateTime | null;
+    @column.dateTime({ autoCreate: true })
+    declare createdAt: DateTime;
+    @column.dateTime()
+    declare expiresAt: DateTime;
+    @column({ isPrimary: true })
+    declare id: string;
+    @column()
+    declare message: string | null;
+    @column()
+    declare paymentReference: string | null;
+    @column()
+    declare recipientEmail: string | null;
+    @column()
+    declare recipientUserId: string | null;
+    @column.dateTime()
+    declare returnedAt: DateTime | null;
+    @column()
+    declare status: string;
+    @column.dateTime({ autoCreate: true, autoUpdate: true })
+    declare updatedAt: DateTime | null;
+}
+
 export class CreditTransactionSchema extends BaseModel {
     static $columns = ['aiUsageLogId', 'amount', 'balanceAfter', 'createdAt', 'description', 'id', 'metadata', 'type', 'userId'] as const;
     $columns = CreditTransactionSchema.$columns;

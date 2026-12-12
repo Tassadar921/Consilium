@@ -4,6 +4,7 @@ import SimulationTurnRepository from '#repositories/simulation_turn_repository';
 import SimulationAnnouncementRepository from '#repositories/simulation_announcement_repository';
 import CreditTransactionRepository from '#repositories/credit_transaction_repository';
 import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
+import CreditGiftRepository from '#repositories/credit_gift_repository';
 
 /** Export RGPD (droits d'accès et de portabilité) : toutes les données rattachées au compte, dans un format lisible par machine. */
 export default class UserDataExportService {
@@ -12,14 +13,16 @@ export default class UserDataExportService {
         private readonly turnRepository: SimulationTurnRepository = new SimulationTurnRepository(),
         private readonly announcementRepository: SimulationAnnouncementRepository = new SimulationAnnouncementRepository(),
         private readonly transactionRepository: CreditTransactionRepository = new CreditTransactionRepository(),
-        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository()
+        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository(),
+        private readonly giftRepository: CreditGiftRepository = new CreditGiftRepository()
     ) {}
 
     async build(user: User): Promise<Record<string, unknown>> {
-        const [simulations, transactions, usageLogs] = await Promise.all([
+        const [simulations, transactions, usageLogs, giftsSent] = await Promise.all([
             this.simulationRepository.findByUser(user.id),
             this.transactionRepository.findByUser(user.id),
             this.usageLogRepository.findByUser(user.id),
+            this.giftRepository.findByBuyer(user.id),
         ]);
 
         const exportedSimulations = await Promise.all(
@@ -73,6 +76,16 @@ export default class UserDataExportService {
                     description: t.description,
                 })),
             },
+            gifts_sent: giftsSent.map((gift) => ({
+                date: gift.createdAt.toISO(),
+                amount: gift.amount,
+                recipient_email: gift.recipientEmail,
+                message: gift.message,
+                status: gift.status,
+                expires_at: gift.expiresAt.toISO(),
+                claimed_at: gift.claimedAt?.toISO() ?? null,
+                returned_at: gift.returnedAt?.toISO() ?? null,
+            })),
             ai_usage: usageLogs.map((log) => ({
                 date: log.createdAt.toISO(),
                 action: log.action,

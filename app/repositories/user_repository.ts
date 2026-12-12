@@ -51,6 +51,10 @@ export default class UserRepository extends BaseRepository<typeof User> {
         return user;
     }
 
+    public async findByEmailInsensitive(email: string): Promise<User | null> {
+        return User.query().whereRaw('LOWER(email) = ?', [email.trim().toLowerCase()]).first();
+    }
+
     /** Verrouille la ligne de l'utilisateur jusqu'à la fin de la transaction (sérialise les opérations sur son solde). */
     public async lockForUpdate(userId: string, trx: TransactionClientContract): Promise<void> {
         await trx.rawQuery('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId]);
