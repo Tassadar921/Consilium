@@ -1,4 +1,4 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import { forgotPasswordValidator } from '#validators/auth';
 import UserRepository from '#repositories/user_repository';
 import PasswordResetService from '#services/password_reset_service';

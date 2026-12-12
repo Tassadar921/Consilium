@@ -19,10 +19,10 @@ import {
     SidebarProvider,
     SidebarTrigger,
 } from '~/components/ui/sidebar';
-import { getItems, getFooterItems, type MenuItem } from '~/lib/admin-menu';
+import { getItems, getFooterItems, type MenuItem } from '~/lib/admin_menu';
 import { urlFor } from '~/client';
 import { useI18n } from 'vue-i18n';
-import { useTheme } from '~/lib/useTheme';
+import { useTheme } from '~/lib/use_theme';
 
 const isActive = (item: MenuItem) => {
     const target = urlFor(item.route);

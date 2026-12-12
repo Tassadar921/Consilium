@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n';
 import UserToolbar from '~/partials/layout/user-toolbar.vue';
 import { LogIn, ShieldAlert } from '@lucide/vue';
 import { urlFor } from '~/client';
-import { useTheme } from '~/lib/useTheme';
+import { useTheme } from '~/lib/use_theme';
 
 const page = usePage<Data.SharedProps>();
 const { t } = useI18n();
