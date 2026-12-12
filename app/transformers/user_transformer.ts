@@ -9,6 +9,7 @@ export default class UserTransformer extends BaseTransformer<User> {
             username: this.resource.username,
             role: this.resource.role,
             enabled: this.resource.enabled ?? false,
+            creditBalance: this.resource.creditBalance ?? 0,
             acceptedTermsAt: this.resource.acceptedTermsAt?.toISO() ?? null,
             createdAt: this.resource.createdAt.toISO()!,
             updatedAt: this.resource.updatedAt?.toISO() ?? null,

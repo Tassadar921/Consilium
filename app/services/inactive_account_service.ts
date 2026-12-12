@@ -5,6 +5,7 @@ import env from '#start/env';
 import { DateTime } from 'luxon';
 import User from '#models/user';
 import UserRoleEnum from '#types/enum/user_role_enum';
+import AccountDeletionService from '#services/account_deletion_service';
 
 const INACTIVITY_YEARS = 3;
 const WARNING_DAYS_BEFORE = 30;
@@ -55,9 +56,10 @@ export default class InactiveAccountService {
             .whereNotNull('deletionWarningSentAt')
             .whereRaw(`${inactivityExpr} <= ?`, [deletionThreshold.toSQL()]);
 
+        const deletionService = new AccountDeletionService();
         for (const user of toDelete) {
             try {
-                await user.delete();
+                await deletionService.delete(user);
                 logger.info({ userId: user.id, email: user.email }, 'inactivity: account deleted');
             } catch (e) {
                 logger.error({ err: e, userId: user.id }, 'inactivity: failed to delete account');

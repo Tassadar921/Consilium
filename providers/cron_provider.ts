@@ -28,8 +28,16 @@ export default class CronProvider {
             } catch (e) {
                 logger.error({ err: e }, 'cron: inactive account cleanup failed');
             }
+
+            try {
+                const { default: SignupBonusClaimRepository } = await import('#repositories/signup_bonus_claim_repository');
+                const purged = await new SignupBonusClaimRepository().purgeExpired();
+                logger.info(purged, 'cron: expired signup bonus fingerprints purged');
+            } catch (e) {
+                logger.error({ err: e }, 'cron: signup bonus fingerprint purge failed');
+            }
         });
 
-        logger.info('cron: scheduled inactive account cleanup at 03:00 daily');
+        logger.info('cron: scheduled inactive account cleanup and fingerprint purge at 03:00 daily');
     }
 }

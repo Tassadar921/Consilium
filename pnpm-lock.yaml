@@ -92,6 +92,9 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
+      disposable-email-domains-js:
+        specifier: ^2.7.0
+        version: 2.7.0
       edge.js:
         specifier: ^6.5.0
         version: 6.5.0
@@ -2323,6 +2326,9 @@ packages:
   diff@4.0.4:
     resolution: {integrity: sha512-X07nttJQkwkfKfvTPG/KSnE2OMdcUCao6+eXF3wmnIQRn2aPAHH3VxDbDOdegkd6JbPsXqShpvEOHfAT+nCNwQ==}
     engines: {node: '>=0.3.1'}
+
+  disposable-email-domains-js@2.7.0:
+    resolution: {integrity: sha512-Zhqm7XLXxIBJM3aGa5NHGu/wgHkW1E0astBzfIlTChWP8pECqTvMnU6QeP7b8Vvv7dJnMDF5XU6d9b/0Pnbfvg==}
 
   dlv@1.1.3:
     resolution: {integrity: sha512-+HlytyjlPKnIG8XuRG8WvmBP8xs8P71y+SKKS6ZXWoEgLuePxtDoUEiH7WkdePWrQ5JBpE6aoVqfZfJUQkjXwA==}
@@ -6119,6 +6125,8 @@ snapshots:
   detect-libc@2.1.2: {}
 
   diff@4.0.4: {}
+
+  disposable-email-domains-js@2.7.0: {}
 
   dlv@1.1.3: {}
 

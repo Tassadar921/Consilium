@@ -12,7 +12,27 @@ export type AdvanceMonthResult = {
     events: SimulationEvent[];
     aiContext: Record<string, unknown>;
     pendingEvents: PendingEvent[];
+    /** Modèle réellement utilisé et tokens consommés, pour la facturation. */
+    model: string;
+    usage: Anthropic.Usage;
 };
+
+export type AdvisorStream = {
+    textStream: AsyncGenerator<string>;
+    /** Résout le message complet (avec `usage`) une fois le flux terminé. */
+    finalMessage: () => Promise<Anthropic.Message>;
+};
+
+/** Appel Claude abouti mais réponse inexploitable : les tokens ont été consommés et doivent être journalisés. */
+export class ClaudeResponseError extends Error {
+    constructor(
+        message: string,
+        readonly model: string,
+        readonly usage: Anthropic.Usage
+    ) {
+        super(message);
+    }
+}
 
 const INDICATORS_SCHEMA = {
     gdp_growth: 'Croissance du PIB en % annualisé (ex: 1.2 = +1.2%)',
@@ -71,12 +91,7 @@ export default class SimulatorService {
         return { ...INITIAL_INDICATORS };
     }
 
-    async *streamAdvisor(
-        simulation: Simulation,
-        turns: SimulationTurn[],
-        announcements: SimulationAnnouncement[],
-        messages: Array<{ role: 'user' | 'assistant'; content: string }>
-    ): AsyncGenerator<string> {
+    streamAdvisor(simulation: Simulation, turns: SimulationTurn[], announcements: SimulationAnnouncement[], messages: Array<{ role: 'user' | 'assistant'; content: string }>): AdvisorStream {
         const systemPrompt = this.buildAdvisorSystemPrompt(simulation, turns, announcements);
         const stream = this.client.messages.stream({
             model: env.get('ANTHROPIC_MODEL'),
@@ -84,11 +99,16 @@ export default class SimulatorService {
             system: systemPrompt,
             messages,
         });
-        for await (const event of stream) {
-            if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-                yield event.delta.text;
+
+        async function* textStream(): AsyncGenerator<string> {
+            for await (const event of stream) {
+                if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+                    yield event.delta.text;
+                }
             }
         }
+
+        return { textStream: textStream(), finalMessage: () => stream.finalMessage() };
     }
 
     async advanceMonth(simulation: Simulation, currentTurn: SimulationTurn, nextMonth: string, allTurns: SimulationTurn[], allAnnouncements: SimulationAnnouncement[]): Promise<AdvanceMonthResult> {
@@ -223,9 +243,14 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
         });
 
         const content = message.content[0];
-        if (content.type !== 'text') throw new Error('Unexpected response type from Claude');
+        if (content?.type !== 'text') throw new ClaudeResponseError('Unexpected response type from Claude', message.model, message.usage);
 
-        const parsed = this.parseJson(content.text);
+        let parsed;
+        try {
+            parsed = this.parseJson(content.text);
+        } catch (e) {
+            throw new ClaudeResponseError(e instanceof Error ? e.message : 'Invalid JSON from Claude', message.model, message.usage);
+        }
         const pendingEvents: PendingEvent[] = (parsed.pendingEvents ?? []).map((e: Omit<PendingEvent, 'id'>) => ({ id: randomUUID(), ...e }));
 
         return {
@@ -234,6 +259,8 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             events: parsed.events ?? [],
             aiContext,
             pendingEvents,
+            model: message.model,
+            usage: message.usage,
         };
     }
 
@@ -349,7 +376,7 @@ Démarrée en : ${this.formatMonth(simulation.startMonth)}${context}`;
     private formatMonth(month: string): string {
         const [year, m] = month.split('-');
         const months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-        return `${months[parseInt(m) - 1]} ${year}`;
+        return `${months[Number.parseInt(m) - 1]} ${year}`;
     }
 
     private monthsDiff(from: string, to: string): number {

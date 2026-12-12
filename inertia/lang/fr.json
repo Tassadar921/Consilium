@@ -24,11 +24,15 @@
             "rm-language": "MR . FR",
             "legal": "Mentions légales",
             "terms": "CGU"
+        },
+        "credits": {
+            "title": "Votre solde de crédits",
+            "balance": "{n} crédit | {n} crédit | {n} crédits"
         }
     },
     "terms": {
         "title": "Conditions générales d'utilisation",
-        "lastUpdated": "Dernière mise à jour : juin 2025",
+        "lastUpdated": "Dernière mise à jour : décembre 2026",
         "outdatedBanner": "Les conditions générales d'utilisation ont été mises à jour. Veuillez les relire et les accepter pour continuer à utiliser votre compte.",
         "deactivatedBanner": "Votre compte a été désactivé car vous n'avez pas accepté les nouvelles CGU dans le délai imparti. Acceptez-les ci-dessous pour réactiver votre accès.",
         "reaccept": "J'accepte les nouvelles CGU",
@@ -41,13 +45,25 @@
             "title": "Accès et inscription",
             "content": "L'inscription est ouverte à toute personne majeure. Elle requiert une adresse email valide et un nom d'utilisateur. En créant un compte, vous acceptez les présentes CGU."
         },
+        "credits": {
+            "title": "Crédits",
+            "content": "Les actions du simulateur qui font appel à l'intelligence artificielle (passage au mois suivant, question au Conseiller d'État) consomment des crédits. Le coût d'une action dépend des ressources de calcul réellement utilisées : il varie selon l'avancement de la partie et la longueur de la réponse. Il est déduit du solde une fois l'action réalisée ; une action qui échoue n'est pas décomptée. Le solde peut devenir négatif à l'issue d'une action : les actions payantes sont alors suspendues jusqu'à la recharge du compte, et la partie reste sauvegardée. Des crédits de bienvenue sont offerts une seule fois par personne, après vérification de l'adresse email. Les crédits sont une unité d'usage propre au service : ils n'ont pas de valeur monétaire et ne sont ni remboursables, ni convertibles en argent, ni transférables entre comptes. Les crédits achetés n'expirent pas tant que le compte existe ; ils sont perdus en cas de suppression du compte, y compris pour inactivité prolongée."
+        },
+        "payment": {
+            "title": "Achat de crédits et droit de rétractation",
+            "content": "Les crédits sont vendus par packs, dont le prix est affiché en euros toutes taxes comprises avant tout paiement. Le paiement est traité par notre prestataire Stripe : Consilium n'a jamais accès à vos coordonnées bancaires. Les crédits sont versés sur votre compte dès la confirmation du paiement, et une confirmation de l'achat vous est adressée par email. Les crédits sont un contenu numérique fourni sans support matériel et mis à votre disposition immédiatement : conformément à l'article L221-28 13° du Code de la consommation, vous ne bénéficiez pas du droit de rétractation dès lors que vous avez expressément demandé cette mise à disposition immédiate et renoncé à ce droit au moment de l'achat. En cas de paiement contesté ou frauduleux, les crédits correspondants non encore consommés sont retirés du compte."
+        },
+        "fairUse": {
+            "title": "Usage loyal",
+            "content": "Chaque personne ne peut détenir qu'un seul compte. Sont interdits : la création de comptes multiples pour obtenir plusieurs fois les crédits de bienvenue, l'utilisation d'adresses email jetables, l'automatisation des actions et toute tentative de contourner le décompte des crédits. Ces pratiques peuvent entraîner le retrait des crédits obtenus indûment et la suspension du compte."
+        },
         "data": {
             "title": "Données personnelles",
-            "content": "L'adresse email et le nom d'utilisateur sont utilisés uniquement pour la connexion à votre compte. Ils ne sont jamais partagés avec des tiers. Vous pouvez demander la suppression de votre compte et de vos données à tout moment depuis votre profil."
+            "content": "Votre adresse email et votre nom d'utilisateur servent à la gestion de votre compte. Le contenu de vos parties (réformes annoncées, questions au Conseiller) est transmis à notre sous-traitant Anthropic, qui fournit le modèle d'intelligence artificielle, dans le seul but de générer les réponses du simulateur ; Anthropic s'interdit d'entraîner ses modèles sur ces données. Vos données ne sont jamais vendues ni utilisées à des fins publicitaires. Le détail des traitements figure dans la page Mentions légales & données personnelles."
         },
         "account": {
             "title": "Suppression du compte",
-            "content": "Vous pouvez supprimer votre compte à tout moment depuis votre espace profil. La suppression est immédiate et définitive : toutes vos données personnelles sont effacées."
+            "content": "Vous pouvez supprimer votre compte à tout moment depuis votre espace profil, et exporter auparavant l'ensemble de vos données. La suppression est immédiate et définitive : votre compte, vos parties et votre historique de crédits sont effacés, et le solde de crédits restant est perdu sans remboursement. Seules subsistent, détachées de votre compte, des statistiques d'utilisation anonymes, les pièces comptables que la loi impose de conserver et une empreinte non réversible de votre adresse email qui empêche d'obtenir à nouveau les crédits de bienvenue."
         },
         "responsibility": {
             "title": "Responsabilité",
@@ -132,9 +148,10 @@
         "deleteAccount": "Supprimer mon compte",
         "deleteAccountConfirm": {
             "title": "Supprimer le compte",
-            "description": "Cette action est irréversible. Votre compte et toutes vos données seront définitivement supprimés.",
+            "description": "Cette action est irréversible. Votre compte, vos parties et vos données seront définitivement supprimés. Pensez à exporter vos données avant si vous souhaitez les conserver.",
             "cancel": "Annuler",
-            "confirm": "Supprimer"
+            "confirm": "Supprimer",
+            "credits": "Votre solde de {n} crédit sera perdu : les crédits ne sont pas remboursables. | Votre solde de {n} crédit sera perdu : les crédits ne sont pas remboursables. | Votre solde de {n} crédits sera perdu : les crédits ne sont pas remboursables."
         }
     },
     "errors": {
@@ -231,11 +248,13 @@
         "data": {
             "title": "Données personnelles",
             "visitors": "Les visiteurs non connectés ne font l'objet d'aucune collecte de données personnelles.",
-            "members": "Les membres inscrits fournissent une adresse e-mail et un nom d'utilisateur, utilisés uniquement pour la connexion à leur compte. Ces données ne sont pas partagées avec des tiers.",
-            "basis": "Base légale du traitement : exécution du contrat (art. 6(1)(b) RGPD) pour la fourniture du service.",
-            "retention": "Les données sont conservées jusqu'à la suppression du compte. Les comptes inactifs depuis 3 ans (aucune connexion) font l'objet d'un email de prévention, puis sont supprimés 30 jours après si aucune connexion n'a eu lieu entre-temps.",
+            "members": "Les membres inscrits fournissent une adresse email et un nom d'utilisateur, utilisés pour la gestion de leur compte. Sont également conservés le contenu de leurs parties, l'historique de leurs crédits et le détail de leur consommation (nombre de tokens et coût de chaque action d'intelligence artificielle).",
+            "basis": "Bases légales : exécution du contrat (art. 6(1)(b) RGPD) pour la fourniture du service et la gestion des crédits ; intérêt légitime (art. 6(1)(f)) pour la prévention des abus ; obligation légale (art. 6(1)(c)) pour la conservation des pièces comptables.",
+            "retention": "Les données du compte sont conservées jusqu'à sa suppression. Les comptes inactifs depuis 3 ans (aucune connexion) font l'objet d'un email de prévention, puis sont supprimés 30 jours après si aucune connexion n'a eu lieu entre-temps. Après suppression, seules subsistent des statistiques de consommation anonymisées, les traces de paiement (10 ans, art. L123-22 du Code de commerce) et les empreintes décrites ci-dessus, pour leur durée propre.",
             "rights": "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de suppression, de portabilité, d'opposition et de limitation du traitement de vos données. Pour exercer ces droits, contactez-nous à l'adresse : ",
-            "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (www.cnil.fr)."
+            "cnil": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la CNIL (www.cnil.fr).",
+            "processors": "Sous-traitants : le contenu des parties est transmis à Anthropic Ireland, Limited (Irlande), qui fournit le modèle d'intelligence artificielle Claude, uniquement pour générer les réponses du simulateur. Anthropic s'interdit contractuellement d'entraîner ses modèles sur ces données. Le traitement peut avoir lieu aux États-Unis : ce transfert hors de l'Union européenne est encadré par les clauses contractuelles types de la Commission européenne, intégrées à l'accord de traitement des données d'Anthropic. Les paiements sont traités par Stripe Payments Europe Ltd (Irlande), qui collecte directement les données bancaires. Le taux de change appliqué au calcul des coûts est lu auprès de la Banque centrale européenne, sans transmission de donnée personnelle.",
+            "antiAbuse": "Lutte contre les abus : pour que les crédits de bienvenue ne soient attribués qu'une fois par personne, nous conservons une empreinte cryptographique non réversible de l'adresse email (3 ans) et de l'adresse IP utilisée lors de l'activation du compte (30 jours). Ces empreintes ne permettent pas de retrouver l'adresse d'origine."
         }
     },
     "simulator": {
@@ -328,6 +347,10 @@
             "recommendationsPrompt": "Analyse la situation actuelle et donne-moi tes recommandations prioritaires pour les prochains mois.",
             "risksPrompt": "Quels sont les principaux risques pour les 3 prochains mois ? Cite des exemples concrets.",
             "balancePrompt": "Évalue l'impact des décisions passées sur les indicateurs actuels. Qu'est-ce qui a bien fonctionné et qu'est-ce qui a échoué ?"
+        },
+        "credits": {
+            "exhaustedTitle": "Votre solde de crédits est épuisé",
+            "exhaustedBody": "Solde actuel : {balance} crédits. Rechargez votre compte pour poursuivre votre mandat : votre partie est sauvegardée et vous attend."
         }
     }
 }

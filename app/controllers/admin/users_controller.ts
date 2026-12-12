@@ -1,11 +1,15 @@
-import { HttpContext } from '@adonisjs/core/http';
+import { type HttpContext } from '@adonisjs/core/http';
 import logger from '@adonisjs/core/services/logger';
 import UserRepository from '#repositories/user_repository';
 import UserTransformer from '#transformers/user_transformer';
 import { indexUserValidator, updateUserValidator } from '#validators/admin/users';
+import UserDataExportService from '#services/user_data_export_service';
 
 export default class UsersController {
-    constructor(private readonly userRepository: UserRepository = new UserRepository()) {}
+    constructor(
+        private readonly userRepository: UserRepository = new UserRepository(),
+        private readonly exportService: UserDataExportService = new UserDataExportService()
+    ) {}
 
     public async index({ inertia, request }: HttpContext) {
         const { page, sort, dir, search } = await request.validateUsing(indexUserValidator);
@@ -45,18 +49,8 @@ export default class UsersController {
     public async exportData({ params, response }: HttpContext) {
         const user = await this.userRepository.findOrFail(params.id);
 
-        const data = {
-            export_date: new Date().toISOString(),
-            account: {
-                id: user.id,
-                username: user.username,
-                email: user.email,
-                created_at: user.createdAt.toISO(),
-                updated_at: user.updatedAt?.toISO() ?? null,
-            },
-        };
-
-        const filename = `export-${user.username}-${new Date().toISOString().slice(0, 10)}.json`;
+        const data = await this.exportService.build(user);
+        const filename = this.exportService.filename(user);
         response.header('Content-Disposition', `attachment; filename="${filename}"`);
         response.header('Content-Type', 'application/json');
         return response.send(JSON.stringify(data, null, 2));

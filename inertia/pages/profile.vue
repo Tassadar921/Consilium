@@ -126,6 +126,9 @@ function sendPasswordReset() {
                             <AlertDialogHeader>
                                 <AlertDialogTitle>{{ $t('profile.deleteAccountConfirm.title') }}</AlertDialogTitle>
                                 <AlertDialogDescription>{{ $t('profile.deleteAccountConfirm.description') }}</AlertDialogDescription>
+                                <p v-if="props.user.creditBalance > 0" class="text-sm font-medium text-red-600 dark:text-red-400">
+                                    {{ $t('profile.deleteAccountConfirm.credits', { n: props.user.creditBalance.toLocaleString('fr-FR') }, props.user.creditBalance) }}
+                                </p>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                                 <AlertDialogCancel>{{ $t('profile.deleteAccountConfirm.cancel') }}</AlertDialogCancel>

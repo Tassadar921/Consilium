@@ -2,6 +2,7 @@ import BaseRepository from '#repositories/base/base_repository';
 import User from '#models/user';
 import UserRoleEnum from '#types/enum/user_role_enum';
 import { DateTime } from 'luxon';
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database';
 
 export default class UserRepository extends BaseRepository<typeof User> {
     constructor() {
@@ -48,5 +49,17 @@ export default class UserRepository extends BaseRepository<typeof User> {
         user.enabled = data.enabled;
         await user.save();
         return user;
+    }
+
+    /** Verrouille la ligne de l'utilisateur jusqu'à la fin de la transaction (sérialise les opérations sur son solde). */
+    public async lockForUpdate(userId: string, trx: TransactionClientContract): Promise<void> {
+        await trx.rawQuery('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId]);
+    }
+
+    /** Ajoute `delta` (négatif pour un débit) au solde de crédits, de façon atomique, et renvoie le nouveau solde. */
+    public async adjustCreditBalance(userId: string, delta: number, trx: TransactionClientContract): Promise<number> {
+        const result = await trx.rawQuery('UPDATE users SET credit_balance = credit_balance + ?, updated_at = NOW() WHERE id = ? RETURNING credit_balance', [delta, userId]);
+        if (!result.rows.length) throw new Error(`User ${userId} not found`);
+        return Number(result.rows[0].credit_balance);
     }
 }

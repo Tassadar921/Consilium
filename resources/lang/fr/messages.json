@@ -68,12 +68,14 @@
         "emailTaken": "Cette adresse email est déjà utilisée.",
         "termsRequired": "Vous devez accepter les CGU pour créer un compte.",
         "success": "Compte créé ! Vérifiez votre boîte mail pour activer votre compte.",
-        "error": "Une erreur est survenue lors de la création du compte, veuillez réessayer."
+        "error": "Une erreur est survenue lors de la création du compte, veuillez réessayer.",
+        "disposableEmail": "Les adresses email jetables ne sont pas acceptées. Merci d'utiliser votre adresse habituelle."
     },
     "emailVerification": {
         "invalidToken": "Ce lien de vérification est invalide ou a expiré.",
         "success": "Votre compte est activé. Bienvenue !",
-        "error": "Une erreur est survenue lors de l'activation du compte."
+        "error": "Une erreur est survenue lors de l'activation du compte.",
+        "successWithoutBonus": "Votre compte est activé. Bienvenue ! Les crédits de bienvenue ne sont offerts qu'une fois par personne : ils ont déjà été attribués à cette adresse email ou depuis votre connexion internet."
     },
     "auth": {
         "login": {
@@ -84,5 +86,9 @@
         "logout": {
             "success": "Vous avez été déconnecté"
         }
+    },
+    "credits": {
+        "insufficient": "Votre solde de crédits est épuisé. Rechargez votre compte pour poursuivre votre mandat.",
+        "actionInProgress": "Une action est déjà en cours. Patientez qu'elle se termine."
     }
 }
