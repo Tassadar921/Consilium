@@ -16,8 +16,8 @@ const props = defineProps<{
     /** Valeurs du mois précédent, pour la variation ; null au premier mois. */
     previous: Partial<SimulationIndicators> | null;
     visibleKeys: IndicatorKey[];
-    /** Régime du mois affiché : certains indicateurs changent de sens avec lui. */
-    regime: RegimeKey;
+    /** Régime du mois affiché (dominant en premier) : certains indicateurs changent de sens avec lui. */
+    regimes: RegimeKey[];
 }>();
 
 const { t } = useI18n();
@@ -32,7 +32,8 @@ const byCategory = computed(() =>
     INDICATOR_CATEGORIES.map((category) => ({ category, items: definitions.filter((definition) => definition.category === category) })).filter((group) => group.items.length)
 );
 
-const labelOf = (definition: IndicatorDefinition) => (definition.regimeDependent ? t(`simulator.regimes.${props.regime}.powerBase`) : t(`simulator.indicators.${definition.key}`));
+const labelOf = (definition: IndicatorDefinition) =>
+    definition.regimeDependent ? t(`simulator.regimes.${props.regimes[0] ?? 'representative_democracy'}.powerBase`) : t(`simulator.indicators.${definition.key}`);
 
 const number = (value: number, digits: number) => value.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 

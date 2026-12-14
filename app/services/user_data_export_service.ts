@@ -42,7 +42,7 @@ export default class UserDataExportService {
                     turns: turns.map((turn) => ({
                         month: turn.month,
                         indicators: turn.indicators,
-                        regime: turn.regime,
+                        regimes: turn.regimes,
                         narrative: turn.narrative,
                         events: turn.events,
                         pending_events: turn.pendingEvents,

@@ -11,6 +11,7 @@ import logger from '@adonisjs/core/services/logger';
 import { extractDocumentText } from '#services/document_extractor_service';
 import { announceValidator, createSimulationValidator, respondEventValidator, visibleIndicatorsValidator } from '#validators/simulator';
 import UserRepository from '#repositories/user_repository';
+import { DEFAULT_REGIMES, REGIME_DEFINITIONS } from '#types/simulation_regimes';
 import { DEFAULT_VISIBLE_INDICATORS, INDICATOR_KEYS, type IndicatorKey } from '#types/simulation_indicators';
 
 export default class SimulatorController {
@@ -39,9 +40,11 @@ export default class SimulatorController {
 
     public async index({ inertia, auth }: HttpContext) {
         const simulations = await this.simulationRepository.findByUser(auth.user!.id);
+        const regimes = await this.turnRepository.currentRegimesBySimulation(simulations.map((s) => s.id));
 
         return inertia.render('simulation/index', {
             simulations: simulations.map((s) => ({
+                regimes: regimes.get(s.id) ?? DEFAULT_REGIMES,
                 id: s.id,
                 name: s.name,
                 status: s.status,
@@ -53,7 +56,8 @@ export default class SimulatorController {
     }
 
     public async store({ request, response, auth }: HttpContext) {
-        const { name, startMonth, context } = await request.validateUsing(createSimulationValidator);
+        const { name, startMonth, context, regimes } = await request.validateUsing(createSimulationValidator);
+        const startRegimes = regimes ?? DEFAULT_REGIMES;
 
         const simulation = await this.simulationRepository.create({
             userId: auth.user!.id,
@@ -70,7 +74,11 @@ export default class SimulatorController {
             simulationId: simulation.id,
             month: startMonth,
             indicators: initialIndicators,
-            narrative: 'Début de la simulation. La France repart sur les bases actuelles.',
+            regimes: startRegimes,
+            narrative:
+                startRegimes.join() === DEFAULT_REGIMES.join()
+                    ? 'Début de la simulation. La France repart sur les bases actuelles.'
+                    : `Début de la simulation. La France démarre avec le régime suivant : ${startRegimes.map((key) => REGIME_DEFINITIONS[key].name).join(' + ')}.`,
             events: [],
             aiContext: null,
         });
@@ -108,7 +116,7 @@ export default class SimulatorController {
                 id: t.id,
                 month: t.month,
                 indicators: t.indicators,
-                regime: t.regime,
+                regimes: t.regimes,
                 narrative: t.narrative,
                 events: t.events,
             })),
@@ -233,7 +241,7 @@ export default class SimulatorController {
                 simulationId: simulation.id,
                 month: nextMonth,
                 indicators: result.indicators,
-                regime: result.regime,
+                regimes: result.regimes,
                 narrative: result.narrative,
                 events: result.events,
                 aiContext: result.aiContext,
@@ -264,7 +272,7 @@ export default class SimulatorController {
             return response.json({
                 month: newTurn.month,
                 indicators: newTurn.indicators,
-                regime: newTurn.regime,
+                regimes: newTurn.regimes,
                 narrative: newTurn.narrative,
                 events: newTurn.events,
                 pendingEvents: newTurn.pendingEvents,

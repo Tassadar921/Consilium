@@ -39,8 +39,9 @@ export default class SimulationTurn extends BaseModel {
     })
     declare indicators: SimulationIndicators;
 
+    /** 1 à 3 régimes combinés, le dominant en premier. */
     @column()
-    declare regime: RegimeKey;
+    declare regimes: RegimeKey[];
 
     @column()
     declare narrative: string;

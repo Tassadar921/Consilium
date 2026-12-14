@@ -1,5 +1,6 @@
 import BaseRepository from '#repositories/base/base_repository';
 import SimulationTurn from '#models/simulation_turn';
+import { DEFAULT_REGIMES, normalizeRegimes, type RegimeKey } from '#types/simulation_regimes';
 
 export default class SimulationTurnRepository extends BaseRepository<typeof SimulationTurn> {
     constructor() {
@@ -8,6 +9,17 @@ export default class SimulationTurnRepository extends BaseRepository<typeof Simu
 
     async findBySimulation(simulationId: string): Promise<SimulationTurn[]> {
         return SimulationTurn.query().where('simulation_id', simulationId).orderBy('month', 'asc');
+    }
+
+    /** Régimes du mois en cours de chaque simulation, par identifiant de simulation. */
+    async currentRegimesBySimulation(simulationIds: string[]): Promise<Map<string, RegimeKey[]>> {
+        if (!simulationIds.length) return new Map();
+        const turns = await SimulationTurn.query()
+            .select('simulation_turns.simulation_id', 'simulation_turns.regimes')
+            .join('simulations', 'simulations.id', 'simulation_turns.simulation_id')
+            .whereIn('simulation_turns.simulation_id', simulationIds)
+            .whereColumn('simulation_turns.month', 'simulations.current_month');
+        return new Map(turns.map((turn) => [turn.simulationId, normalizeRegimes(turn.regimes) ?? DEFAULT_REGIMES]));
     }
 
     async findForMonth(simulationId: string, month: string): Promise<SimulationTurn | null> {

@@ -346,7 +346,10 @@
             "context": "Contexte initial (optionnel)",
             "contextPlaceholder": "Décris un contexte particulier : crise économique, gouvernement de droite, pression internationale...",
             "cancel": "Annuler",
-            "submit": "Créer"
+            "submit": "Créer",
+            "regimes": "Régime politique de départ",
+            "regimesHelp": "Choisissez jusqu'à {max} régimes à combiner. Le premier choisi est le régime dominant. Le régime pourra évoluer en cours de partie.",
+            "makeDominant": "Rendre dominant"
         },
         "status": {
             "active": "En cours",
@@ -464,25 +467,67 @@
             "representative_democracy": {
                 "name": "Démocratie représentative",
                 "powerBase": "Soutien parlementaire",
-                "description": "Le pouvoir vient des élections et d'une majorité à l'Assemblée nationale."
+                "description": "Le pouvoir vient d'élections libres et d'une majorité à l'Assemblée nationale."
             },
             "direct_democracy": {
                 "name": "Démocratie directe",
                 "powerBase": "Adhésion aux votes",
-                "description": "Les citoyens tranchent les grandes décisions par référendum."
+                "description": "Les citoyens tranchent les grandes décisions par référendum et peuvent révoquer les dirigeants."
+            },
+            "illiberal_democracy": {
+                "name": "Démocratie illibérale",
+                "powerBase": "Solidité de la majorité",
+                "description": "Les élections ont lieu, mais médias, justice et opposition sont sous pression."
+            },
+            "constitutional_monarchy": {
+                "name": "Monarchie constitutionnelle",
+                "powerBase": "Soutien Couronne et Parlement",
+                "description": "Un monarque héréditaire incarne l'État, dans le cadre d'une Constitution."
+            },
+            "absolute_monarchy": {
+                "name": "Monarchie absolue",
+                "powerBase": "Fidélité de la cour",
+                "description": "Le monarque concentre les pouvoirs et gouverne par ordonnances."
             },
             "dictatorship": {
                 "name": "Dictature",
                 "powerBase": "Loyauté de l'armée",
                 "description": "Le dirigeant gouverne par décret et tient par la loyauté de l'armée et des élites."
             },
+            "military_junta": {
+                "name": "Junte militaire",
+                "powerBase": "Cohésion de l'état-major",
+                "description": "Un collège d'officiers gouverne sous état d'urgence, entre rivalités de généraux."
+            },
+            "one_party_state": {
+                "name": "Parti unique",
+                "powerBase": "Soutien du parti",
+                "description": "Un parti unique encadre l'État et la société ; le pouvoir se joue dans ses instances."
+            },
             "theocracy": {
                 "name": "Théocratie",
                 "powerBase": "Soutien du clergé",
                 "description": "Les lois doivent être conformes à la doctrine religieuse, sous le contrôle du clergé."
+            },
+            "technocracy": {
+                "name": "Technocratie",
+                "powerBase": "Confiance des experts et créanciers",
+                "description": "Des experts nommés gouvernent au nom de la compétence, souvent en temps de crise."
+            },
+            "oligarchy": {
+                "name": "Oligarchie",
+                "powerBase": "Soutien des milieux d'affaires",
+                "description": "Un petit cercle de grandes fortunes contrôle de fait les décisions."
+            },
+            "provisional_government": {
+                "name": "Gouvernement provisoire",
+                "powerBase": "Soutien des forces de la transition",
+                "description": "Un pouvoir de transition gouverne sans Constitution stable, en attendant la suite."
             }
         },
-        "regimeChanged": "Changement de régime : {regime}."
+        "regimeChanged": "Changement de régime : {regime}.",
+        "regimeDominant": "Régime dominant",
+        "regimeComponent": "Composante"
     },
     "credits": {
         "title": "Recharger mes crédits",
