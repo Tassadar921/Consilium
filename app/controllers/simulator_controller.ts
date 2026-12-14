@@ -11,7 +11,7 @@ import logger from '@adonisjs/core/services/logger';
 import { extractDocumentText } from '#services/document_extractor_service';
 import { announceValidator, createSimulationValidator, respondEventValidator, visibleIndicatorsValidator } from '#validators/simulator';
 import UserRepository from '#repositories/user_repository';
-import { DEFAULT_REGIMES, REGIME_DEFINITIONS } from '#types/simulation_regimes';
+import { DEFAULT_REGIMES } from '#types/simulation_regimes';
 import { DEFAULT_VISIBLE_INDICATORS, INDICATOR_KEYS, type IndicatorKey } from '#types/simulation_indicators';
 
 export default class SimulatorController {
@@ -56,8 +56,7 @@ export default class SimulatorController {
     }
 
     public async store({ request, response, auth }: HttpContext) {
-        const { name, startMonth, context, regimes } = await request.validateUsing(createSimulationValidator);
-        const startRegimes = regimes ?? DEFAULT_REGIMES;
+        const { name, startMonth, context } = await request.validateUsing(createSimulationValidator);
 
         const simulation = await this.simulationRepository.create({
             userId: auth.user!.id,
@@ -74,11 +73,9 @@ export default class SimulatorController {
             simulationId: simulation.id,
             month: startMonth,
             indicators: initialIndicators,
-            regimes: startRegimes,
-            narrative:
-                startRegimes.join() === DEFAULT_REGIMES.join()
-                    ? 'Début de la simulation. La France repart sur les bases actuelles.'
-                    : `Début de la simulation. La France démarre avec le régime suivant : ${startRegimes.map((key) => REGIME_DEFINITIONS[key].name).join(' + ')}.`,
+            // Toute partie part de la France actuelle : le régime ne change qu'en cours de jeu.
+            regimes: DEFAULT_REGIMES,
+            narrative: 'Début de la simulation. La France repart sur les bases actuelles.',
             events: [],
             aiContext: null,
         });

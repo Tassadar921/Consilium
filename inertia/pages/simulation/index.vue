@@ -8,8 +8,7 @@ import { Input } from '~/components/ui/input';
 import { Textarea } from '~/components/ui/textarea';
 import { Plus, FlaskConical, Trash2, ArrowRight, Calendar } from '@lucide/vue';
 import RegimeBadges from '~/components/simulation/regime-badges.vue';
-import RegimePicker from '~/components/simulation/regime-picker.vue';
-import { DEFAULT_REGIMES, type RegimeKey } from '#types/simulation_regimes';
+import type { RegimeKey } from '#types/simulation_regimes';
 
 const { t } = useI18n();
 
@@ -26,7 +25,7 @@ defineProps<{
 }>();
 
 const showCreate = ref(false);
-const emptyForm = () => ({ name: '', startMonth: '2026-01', context: '', regimes: [...DEFAULT_REGIMES] });
+const emptyForm = () => ({ name: '', startMonth: '2026-01', context: '' });
 const form = ref(emptyForm());
 
 const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -86,10 +85,6 @@ const STATUS_COLORS = {
                     <label class="text-xs font-medium text-muted-foreground">{{ $t('simulator.create.context') }}</label>
                     <Textarea v-model="form.context" :placeholder="$t('simulator.create.contextPlaceholder')" rows="2" maxlength="1000" />
                     <p class="text-xs text-muted-foreground text-right">{{ form.context.length }}/1000</p>
-                </div>
-                <div class="space-y-1.5">
-                    <label class="text-xs font-medium text-muted-foreground">{{ $t('simulator.create.regimes') }}</label>
-                    <RegimePicker v-model="form.regimes" />
                 </div>
                 <div class="flex justify-end gap-2">
                     <Button variant="ghost" size="sm" @click="showCreate = false">{{ $t('simulator.create.cancel') }}</Button>

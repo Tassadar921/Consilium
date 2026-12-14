@@ -346,10 +346,7 @@
             "context": "Contexte initial (optionnel)",
             "contextPlaceholder": "Décris un contexte particulier : crise économique, gouvernement de droite, pression internationale...",
             "cancel": "Annuler",
-            "submit": "Créer",
-            "regimes": "Régime politique de départ",
-            "regimesHelp": "Choisissez jusqu'à {max} régimes à combiner. Le premier choisi est le régime dominant. Le régime pourra évoluer en cours de partie.",
-            "makeDominant": "Rendre dominant"
+            "submit": "Créer"
         },
         "status": {
             "active": "En cours",
