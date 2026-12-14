@@ -50,6 +50,8 @@ export default class SimulatorController {
             outcome: a.outcome,
             outcomeSummary: a.outcomeSummary,
             outcomeMonth: a.outcomeMonth,
+            preparation: a.preparation,
+            preparationReason: a.preparationReason,
         };
     }
 
@@ -262,6 +264,9 @@ export default class SimulatorController {
                 announcement.outcome = verdict.outcome;
                 announcement.outcomeSummary = verdict.summary;
                 announcement.outcomeMonth = nextMonth;
+                announcement.preparation = verdict.preparation;
+                announcement.preparationReason = verdict.preparationReason;
+                if (verdict.clamped) logger.info({ simulationId: simulation.id, announcementId: announcement.id, verdict }, 'Measure verdict capped by its preparation');
                 if (verdict.outcome === 'delayed') announcement.effectiveMonth = SimulatorService.incrementMonth(nextMonth);
                 else announcement.status = 'processed';
             }

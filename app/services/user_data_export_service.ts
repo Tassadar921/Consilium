@@ -55,6 +55,8 @@ export default class UserDataExportService {
                         outcome: a.outcome,
                         outcome_summary: a.outcomeSummary,
                         outcome_month: a.outcomeMonth,
+                        preparation: a.preparation,
+                        preparation_reason: a.preparationReason,
                         created_at: a.createdAt.toISO(),
                     })),
                 };

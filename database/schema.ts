@@ -209,6 +209,8 @@ export class SimulationAnnouncementSchema extends BaseModel {
         'outcome',
         'outcomeMonth',
         'outcomeSummary',
+        'preparation',
+        'preparationReason',
         'reactionIndicators',
         'simulationId',
         'status',
@@ -234,6 +236,10 @@ export class SimulationAnnouncementSchema extends BaseModel {
     declare outcomeMonth: string | null;
     @column()
     declare outcomeSummary: string | null;
+    @column()
+    declare preparation: string | null;
+    @column()
+    declare preparationReason: string | null;
     @column()
     declare reactionIndicators: any | null;
     @column()

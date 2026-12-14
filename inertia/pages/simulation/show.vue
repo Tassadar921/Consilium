@@ -15,7 +15,7 @@ import type { IndicatorKey, SimulationIndicators } from '#types/simulation_indic
 import { DEFAULT_REGIMES, type RegimeKey } from '#types/simulation_regimes';
 import RegimeBadges from '~/components/simulation/regime-badges.vue';
 import MeasureOutcomeBadge from '~/components/simulation/measure-outcome.vue';
-import type { MeasureOutcome } from '#types/measure_outcomes';
+import type { MeasureOutcome, PreparationLevel } from '#types/measure_outcomes';
 import { toast } from 'vue-sonner';
 
 type TurnIndicators = Partial<SimulationIndicators>;
@@ -39,6 +39,8 @@ interface SimulationAnnouncement {
     outcome: MeasureOutcome | null;
     outcomeSummary: string | null;
     outcomeMonth: string | null;
+    preparation: PreparationLevel | null;
+    preparationReason: string | null;
 }
 
 type PendingEvent = {
@@ -78,6 +80,8 @@ const props = defineProps<{
         outcome: MeasureOutcome | null;
         outcomeSummary: string | null;
         outcomeMonth: string | null;
+        preparation: PreparationLevel | null;
+        preparationReason: string | null;
     }[];
     pendingEvents: {
         id: string;
@@ -201,6 +205,8 @@ async function uploadFile(e: Event) {
                 outcome: null,
                 outcomeSummary: null,
                 outcomeMonth: null,
+                preparation: null,
+                preparationReason: null,
             });
         }
     } catch {
@@ -233,6 +239,8 @@ async function announce() {
             outcome: null,
             outcomeSummary: null,
             outcomeMonth: null,
+            preparation: null,
+            preparationReason: null,
         });
         announcementText.value = '';
         announcementEffectiveMonth.value = null;
@@ -439,6 +447,8 @@ async function respondEvent(eventId: string, skip: boolean) {
             outcome: null,
             outcomeSummary: null,
             outcomeMonth: null,
+            preparation: null,
+            preparationReason: null,
         });
     }
     pendingEvents.value = pendingEvents.value.filter((e) => e.id !== eventId);
@@ -564,7 +574,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                 <h3 class="text-sm font-medium">{{ $t('simulator.measureOutcomes.title') }}</h3>
                 <div v-for="ann in verdictAnnouncements" :key="ann.id" class="space-y-1.5 border-t pt-3 first:border-t-0 first:pt-0">
                     <p class="text-sm leading-relaxed line-clamp-2" :title="ann.text">{{ ann.text }}</p>
-                    <MeasureOutcomeBadge :outcome="ann.outcome!" :summary="ann.outcomeSummary" />
+                    <MeasureOutcomeBadge :outcome="ann.outcome!" :summary="ann.outcomeSummary" :preparation="ann.preparation" :preparation-reason="ann.preparationReason" />
                 </div>
             </div>
 
@@ -603,7 +613,14 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                         </p>
                         <p v-if="effectiveMonthLabel(ann)" class="text-xs text-muted-foreground font-medium mb-1">{{ effectiveMonthLabel(ann) }}</p>
                         <p class="text-sm leading-relaxed">{{ ann.text }}</p>
-                        <MeasureOutcomeBadge v-if="ann.outcome" :outcome="ann.outcome" :summary="ann.outcomeSummary" class="mt-2" />
+                        <MeasureOutcomeBadge
+                            v-if="ann.outcome"
+                            :outcome="ann.outcome"
+                            :summary="ann.outcomeSummary"
+                            :preparation="ann.preparation"
+                            :preparation-reason="ann.preparationReason"
+                            class="mt-2"
+                        />
                     </div>
                 </div>
             </div>

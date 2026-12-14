@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { MeasureOutcome } from '#types/measure_outcomes';
+import type { MeasureOutcome, PreparationLevel } from '#types/measure_outcomes';
 
-defineProps<{ outcome: MeasureOutcome; summary: string | null }>();
+defineProps<{ outcome: MeasureOutcome; summary: string | null; preparation: PreparationLevel | null; preparationReason: string | null }>();
 
 const COLORS: Record<MeasureOutcome, string> = {
     applied: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-900',
@@ -14,7 +14,11 @@ const COLORS: Record<MeasureOutcome, string> = {
 
 <template>
     <div class="space-y-1">
-        <span class="inline-block text-xs px-1.5 py-0.5 rounded border font-medium" :class="COLORS[outcome]">{{ $t(`simulator.measureOutcomes.${outcome}`) }}</span>
+        <div class="flex flex-wrap items-center gap-1.5">
+            <span class="inline-block text-xs px-1.5 py-0.5 rounded border font-medium" :class="COLORS[outcome]">{{ $t(`simulator.measureOutcomes.${outcome}`) }}</span>
+            <span v-if="preparation" class="text-xs text-muted-foreground">{{ $t('simulator.preparation.label', { level: $t(`simulator.preparation.${preparation}`) }) }}</span>
+        </div>
         <p v-if="summary" class="text-xs text-muted-foreground leading-relaxed">{{ summary }}</p>
+        <p v-if="preparationReason" class="text-xs text-muted-foreground/80 leading-relaxed italic">{{ preparationReason }}</p>
     </div>
 </template>

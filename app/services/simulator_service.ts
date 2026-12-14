@@ -3,14 +3,33 @@ import Anthropic from '@anthropic-ai/sdk';
 import env from '#start/env';
 import type { SimulationIndicators, SimulationEvent, PendingEvent } from '#models/simulation_turn';
 import { INDICATOR_DEFINITIONS, initialIndicators } from '#types/simulation_indicators';
-import { MEASURE_OUTCOMES, MEASURE_OUTCOME_DESCRIPTIONS, isMeasureOutcome, type MeasureOutcome } from '#types/measure_outcomes';
+import {
+    MEASURE_OUTCOMES,
+    MEASURE_OUTCOME_DESCRIPTIONS,
+    PREPARATION_DESCRIPTIONS,
+    PREPARATION_LEVELS,
+    clampOutcome,
+    describePreparationBands,
+    isMeasureOutcome,
+    isPreparationLevel,
+    type MeasureOutcome,
+    type PreparationLevel,
+} from '#types/measure_outcomes';
 import { randomInt } from 'node:crypto';
 import { DEFAULT_REGIMES, MAX_COMBINED_REGIMES, REGIME_DEFINITIONS, REGIME_KEYS, normalizeRegimes, type RegimeKey } from '#types/simulation_regimes';
 import type Simulation from '#models/simulation';
 import type SimulationTurn from '#models/simulation_turn';
 import type SimulationAnnouncement from '#models/simulation_announcement';
 
-export type MeasureVerdict = { announcementId: string; outcome: MeasureOutcome; summary: string | null };
+export type MeasureVerdict = {
+    announcementId: string;
+    preparation: PreparationLevel;
+    preparationReason: string | null;
+    outcome: MeasureOutcome;
+    summary: string | null;
+    /** Verdict de Claude ramené à la borne permise par la préparation et le jet. */
+    clamped: boolean;
+};
 
 export type AdvanceMonthResult = {
     indicators: SimulationIndicators;
@@ -180,7 +199,7 @@ Simule l'évolution de la France pour le mois de ${this.formatMonth(nextMonth)}.
 Réponds UNIQUEMENT avec un objet JSON valide, sans markdown, sans texte avant ou après :
 {
   "measureOutcomes": [
-    { "measure": <numéro de la mesure dans la liste ci-dessus>, "outcome": "${MEASURE_OUTCOMES.join('|')}", "summary": "Ce qui s'est passé pour cette mesure, en 1 phrase concrète (qui a bloqué, ce qui a été retiré, quel effet pervers…)" }
+    { "measure": <numéro de la mesure dans la liste ci-dessus>, "preparation": "${PREPARATION_LEVELS.join('|')}", "preparationReason": "Points forts et lacunes de sa préparation, en 1 phrase (évalués avant de regarder le jet)", "outcome": "${MEASURE_OUTCOMES.join('|')}", "summary": "Ce qui s'est passé pour cette mesure, en 1 phrase concrète (qui a bloqué, ce qui a été retiré, quel effet pervers…)" }
   ],
   "narrative": "Narration journalistique du mois : ce qui s'est passé, les tensions, le sort réel des mesures et leurs premiers effets visibles, l'ambiance politique et sociale (4-6 paragraphes)",
   "regimes": <régime(s) en vigueur à la fin du mois : tableau de 1 à ${MAX_COMBINED_REGIMES} clés parmi ${REGIME_KEYS.join(', ')}, le régime dominant en premier ; identique à aujourd'hui (${JSON.stringify(currentRegimes)}) sauf évolution du régime>,
@@ -237,7 +256,7 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             indicators: this.sanitizeIndicators(parsed.indicators, this.withAllIndicators(currentTurn.indicators)),
             // Valeur inexploitable : le régime ne change pas. Accepte aussi un régime seul, au singulier.
             regimes: normalizeRegimes(parsed.regimes ?? parsed.regime) ?? currentRegimes,
-            measureVerdicts: this.parseMeasureVerdicts(parsed.measureOutcomes, duePending),
+            measureVerdicts: this.parseMeasureVerdicts(parsed.measureOutcomes, duePending, executionRolls),
             narrative: parsed.narrative,
             events: parsed.events ?? [],
             aiContext,
@@ -285,6 +304,7 @@ Ton rôle :
 - Répondre aux questions sur des dossiers spécifiques
 - Anticiper les risques, identifier les opportunités
 - Être honnête, y compris critique, sur les effets des décisions passées
+- Aider à bien préparer les mesures, car une mesure bien préparée résiste aux aléas et une mesure improvisée échoue souvent : précision, financement, base juridique, soutiens à rallier, concertation ou négociation préalable, délai d'entrée en vigueur réaliste, capacité de l'administration
 
 Tu parles directement au dirigeant, en français, avec un ton professionnel et direct, et tu t'adresses à lui comme le veut le régime en cours (« ${leaderTitle} »). Tes conseils tiennent compte des règles et des risques propres à ce régime. Tu peux proposer des mesures concrètes et chiffrées.
 
@@ -335,7 +355,11 @@ Le réel résiste (règle impérative) :
 Tu n'es pas au service du joueur et tu ne valides pas ses choix : tu simules un pays qui réagit. Le joueur doit sentir qu'il gouverne contre la complexité, pas qu'il coche des cases. Sans complaisance :
 - Une annonce n'est pas un résultat. Les objectifs chiffrés que le joueur s'assigne (« ramener le chômage à 5 % ») sont des intentions, jamais des faits ; une mesure mal financée, floue ou irréaliste échoue ou coûte plus cher que prévu.
 - Toute mesure rencontre des obstacles adaptés au régime en cours : vote au Parlement et amendements, recours devant le Conseil constitutionnel ou la justice européenne, droit de l'Union, syndicats et grèves, lobbies, collectivités locales, administration lente ou réticente, capacité budgétaire, marchés financiers ; en régime autoritaire, élites, appareil sécuritaire, sabotage, fuite des capitaux, sanctions internationales.
-- Chaque mesure reçoit un verdict (une mesure ne peut être retardée qu'une fois) : ${MEASURE_OUTCOMES.map((outcome) => `${outcome} (${MEASURE_OUTCOME_DESCRIPTIONS[outcome]})`).join(' ; ')}. Le jet d'exécution de chaque mesure (1 à 100, tiré au hasard par le jeu) fixe sa fortune et tu dois le respecter : 1-15 = échec probable (blocked ou backfired), 16-40 = difficultés (watered_down ou delayed le plus souvent), 41-80 = application avec frictions, 81-100 = application favorable. La faisabilité, le soutien de la base du pouvoir, la popularité et le régime peuvent décaler le verdict d'un cran, pas davantage.
+- Chaque mesure reçoit un verdict (une mesure ne peut être retardée qu'une fois) : ${MEASURE_OUTCOMES.map((outcome) => `${outcome} (${MEASURE_OUTCOME_DESCRIPTIONS[outcome]})`).join(' ; ')}.
+- La préparation compte plus que la chance. Évalue d'abord, honnêtement et sans regarder le jet, la préparation de chaque mesure : ${PREPARATION_LEVELS.map((level) => PREPARATION_DESCRIPTIONS[level]).join(' ; ')}. Critères : précision et réalisme, financement, base juridique, soutien de la base du pouvoir et des acteurs concernés à cette mesure, travail préparatoire visible dans l'historique (concertation, négociation, mesures préalables, conseils du Conseiller suivis), délai laissé avant l'entrée en vigueur, capacité de l'administration, cohérence avec la conjoncture. Une simple intention ou une mesure annoncée sans moyens n'est jamais solid.
+- Puis applique le jet d'exécution de la mesure (1 à 100, tiré au hasard par le jeu) selon sa préparation :
+${describePreparationBands()}
+  Le jeu refuse tout verdict plus sévère que ce tableau : une mesure bien préparée ne peut pas être ruinée par la malchance. Dans la tranche « difficultés » d'une mesure solid, la difficulté reste mineure (court report ou ajustement à la marge).
 - Même appliquée, une mesure produit des effets mitigés : délais réalistes (des mois pour une mesure fiscale, des années pour une réforme structurelle), effets pervers, contournements, perdants qui se mobilisent, coût budgétaire réel. Une mesure populaire peut être inefficace, une mesure efficace impopulaire.
 - Les ressources du pouvoir sont limitées : multiplier les réformes le même mois disperse le capital politique et la capacité administrative, et augmente les risques d'échec et de contestation.
 - L'usure du pouvoir est réelle : hors succès marquant ou réflexe d'union nationale, la popularité tend à s'éroder avec le temps, et l'opposition, la presse et la rue cherchent les failles.
@@ -370,14 +394,29 @@ Démarrée en : ${this.formatMonth(simulation.startMonth)}${context}`;
     }
 
     /** Un verdict par mesure due ; une mesure oubliée par Claude est considérée comme appliquée. */
-    private parseMeasureVerdicts(raw: unknown, duePending: SimulationAnnouncement[]): MeasureVerdict[] {
+    /** Un verdict par mesure due ; une mesure oubliée par Claude est considérée comme appliquée, avec une préparation correcte. */
+    private parseMeasureVerdicts(raw: unknown, duePending: SimulationAnnouncement[], rolls: number[]): MeasureVerdict[] {
         const items = Array.isArray(raw) ? raw : [];
+        const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim().substring(0, 500) : null);
         return duePending.map((announcement, index) => {
-            const item = items.find((candidate) => Number(candidate?.measure) === index + 1) as { outcome?: unknown; summary?: unknown } | undefined;
-            const summary = typeof item?.summary === 'string' && item.summary.trim() ? item.summary.trim().substring(0, 500) : null;
-            const outcome = isMeasureOutcome(item?.outcome) ? item.outcome : 'applied';
+            const item = items.find((candidate) => Number(candidate?.measure) === index + 1) as
+                | { preparation?: unknown; preparationReason?: unknown; outcome?: unknown; summary?: unknown }
+                | undefined;
+            const preparation = isPreparationLevel(item?.preparation) ? item.preparation : 'adequate';
+            let outcome: MeasureOutcome = isMeasureOutcome(item?.outcome) ? item.outcome : 'applied';
             // Un seul report possible : une mesure déjà retardée et de nouveau reportée est abandonnée.
-            return { announcementId: announcement.id, outcome: outcome === 'delayed' && announcement.outcome === 'delayed' ? 'blocked' : outcome, summary };
+            if (outcome === 'delayed' && announcement.outcome === 'delayed') outcome = 'blocked';
+            const bounded = clampOutcome(outcome, preparation, rolls[index]);
+            const clamped = bounded !== outcome;
+            return {
+                announcementId: announcement.id,
+                preparation,
+                preparationReason: text(item?.preparationReason),
+                outcome: bounded,
+                // L'explication de Claude décrivait un verdict plus sévère : elle ne correspond plus.
+                summary: clamped ? null : text(item?.summary),
+                clamped,
+            };
         });
     }
 

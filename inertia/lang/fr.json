@@ -530,6 +530,13 @@
             "delayed": "Retardée",
             "blocked": "Bloquée",
             "backfired": "Contre-productive"
+        },
+        "preparation": {
+            "label": "Préparation : {level}",
+            "solid": "solide",
+            "adequate": "correcte",
+            "fragile": "fragile",
+            "improvised": "improvisée"
         }
     },
     "credits": {
