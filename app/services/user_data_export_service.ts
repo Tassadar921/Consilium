@@ -52,6 +52,9 @@ export default class UserDataExportService {
                         effective_month: a.effectiveMonth,
                         text: a.text,
                         status: a.status,
+                        outcome: a.outcome,
+                        outcome_summary: a.outcomeSummary,
+                        outcome_month: a.outcomeMonth,
                         created_at: a.createdAt.toISO(),
                     })),
                 };

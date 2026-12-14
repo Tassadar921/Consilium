@@ -14,6 +14,8 @@ import IndicatorGrid from '~/components/simulation/indicator-grid.vue';
 import type { IndicatorKey, SimulationIndicators } from '#types/simulation_indicators';
 import { DEFAULT_REGIMES, type RegimeKey } from '#types/simulation_regimes';
 import RegimeBadges from '~/components/simulation/regime-badges.vue';
+import MeasureOutcomeBadge from '~/components/simulation/measure-outcome.vue';
+import type { MeasureOutcome } from '#types/measure_outcomes';
 import { toast } from 'vue-sonner';
 
 type TurnIndicators = Partial<SimulationIndicators>;
@@ -34,6 +36,9 @@ interface SimulationAnnouncement {
     text: string;
     status: 'pending' | 'processed';
     eventTitle: string | null;
+    outcome: MeasureOutcome | null;
+    outcomeSummary: string | null;
+    outcomeMonth: string | null;
 }
 
 type PendingEvent = {
@@ -70,6 +75,9 @@ const props = defineProps<{
         text: string;
         status: 'pending' | 'processed';
         eventTitle: string | null;
+        outcome: MeasureOutcome | null;
+        outcomeSummary: string | null;
+        outcomeMonth: string | null;
     }[];
     pendingEvents: {
         id: string;
@@ -122,6 +130,8 @@ const announcements = ref<SimulationAnnouncement[]>([...props.announcements]);
 const currentTurn = computed(() => turns.value.find((t) => t.month === props.simulation.currentMonth) ?? turns.value[turns.value.length - 1]);
 const currentAnnouncements = computed(() => announcements.value.filter((a) => a.announcedAtMonth === props.simulation.currentMonth));
 const activeTurn = computed(() => selectedTurn.value ?? currentTurn.value);
+// Mesures dont le sort s'est joué pendant le mois affiché.
+const verdictAnnouncements = computed(() => (activeTurn.value ? announcements.value.filter((a) => a.outcome && a.outcomeMonth === activeTurn.value!.month) : []));
 const turnAnnouncements = computed(() => (activeTurn.value ? announcements.value.filter((a) => a.announcedAtMonth === activeTurn.value!.month) : []));
 
 // Mois affiché : un mois passé tel qu'il était (indicateurs absents à l'époque : « — ») ; le mois courant complété des valeurs initiales.
@@ -181,7 +191,17 @@ async function uploadFile(e: Event) {
         if (!res.ok) {
             uploadError.value = json.error ?? `Erreur ${res.status}`;
         } else {
-            announcements.value.push({ id: json.id, text: json.text, announcedAtMonth: json.announcedAtMonth, effectiveMonth: null, status: 'pending', eventTitle: null });
+            announcements.value.push({
+                id: json.id,
+                text: json.text,
+                announcedAtMonth: json.announcedAtMonth,
+                effectiveMonth: null,
+                status: 'pending',
+                eventTitle: null,
+                outcome: null,
+                outcomeSummary: null,
+                outcomeMonth: null,
+            });
         }
     } catch {
         uploadError.value = "Erreur réseau lors de l'upload";
@@ -203,7 +223,17 @@ async function announce() {
     if (error) {
         announceError.value = String((error.response as any)?.error ?? error.message ?? `Erreur ${error.status}`);
     } else {
-        announcements.value.push({ id: data.id, text: data.text, announcedAtMonth: data.announcedAtMonth, effectiveMonth: data.effectiveMonth ?? null, status: 'pending', eventTitle: null });
+        announcements.value.push({
+            id: data.id,
+            text: data.text,
+            announcedAtMonth: data.announcedAtMonth,
+            effectiveMonth: data.effectiveMonth ?? null,
+            status: 'pending',
+            eventTitle: null,
+            outcome: null,
+            outcomeSummary: null,
+            outcomeMonth: null,
+        });
         announcementText.value = '';
         announcementEffectiveMonth.value = null;
     }
@@ -377,7 +407,9 @@ async function nextMonth() {
         });
         indicators.value = { ...data.indicators };
         props.simulation.currentMonth = data.month;
-        announcements.value = announcements.value.map((a) => (a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= data.month) ? { ...a, status: 'processed' } : a));
+        // Sort des mesures examinées ce mois : les mesures retardées restent en attente, avec une nouvelle date d'effet.
+        const updated = new Map(data.announcements.map((a) => [a.id, a]));
+        announcements.value = announcements.value.map((a) => updated.get(a.id) ?? a);
         pendingEvents.value = data.pendingEvents ?? [];
         pendingEventResponses.value = {};
     }
@@ -404,6 +436,9 @@ async function respondEvent(eventId: string, skip: boolean) {
             text: response,
             status: 'pending',
             eventTitle,
+            outcome: null,
+            outcomeSummary: null,
+            outcomeMonth: null,
         });
     }
     pendingEvents.value = pendingEvents.value.filter((e) => e.id !== eventId);
@@ -524,6 +559,15 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
             <!-- Indicators grid -->
             <IndicatorGrid :values="displayedIndicators" :previous="previousIndicators" :visible-keys="props.visibleIndicators" :regimes="displayedRegimes" />
 
+            <!-- Sort des mesures examinées ce mois -->
+            <div v-if="verdictAnnouncements.length" class="rounded-lg border bg-card p-4 space-y-3">
+                <h3 class="text-sm font-medium">{{ $t('simulator.measureOutcomes.title') }}</h3>
+                <div v-for="ann in verdictAnnouncements" :key="ann.id" class="space-y-1.5 border-t pt-3 first:border-t-0 first:pt-0">
+                    <p class="text-sm leading-relaxed line-clamp-2" :title="ann.text">{{ ann.text }}</p>
+                    <MeasureOutcomeBadge :outcome="ann.outcome!" :summary="ann.outcomeSummary" />
+                </div>
+            </div>
+
             <!-- Narrative -->
             <div v-if="(selectedTurn ?? currentTurn)?.narrative" class="rounded-lg border bg-card p-4 space-y-3">
                 <h3 class="text-sm font-medium">{{ $t('simulator.chronicle') }}</h3>
@@ -559,6 +603,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                         </p>
                         <p v-if="effectiveMonthLabel(ann)" class="text-xs text-muted-foreground font-medium mb-1">{{ effectiveMonthLabel(ann) }}</p>
                         <p class="text-sm leading-relaxed">{{ ann.text }}</p>
+                        <MeasureOutcomeBadge v-if="ann.outcome" :outcome="ann.outcome" :summary="ann.outcomeSummary" class="mt-2" />
                     </div>
                 </div>
             </div>

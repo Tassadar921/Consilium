@@ -522,7 +522,15 @@
         },
         "regimeChanged": "Changement de régime : {regime}.",
         "regimeDominant": "Régime dominant",
-        "regimeComponent": "Composante"
+        "regimeComponent": "Composante",
+        "measureOutcomes": {
+            "title": "Sort des mesures ce mois-ci",
+            "applied": "Appliquée",
+            "watered_down": "Édulcorée",
+            "delayed": "Retardée",
+            "blocked": "Bloquée",
+            "backfired": "Contre-productive"
+        }
     },
     "credits": {
         "title": "Recharger mes crédits",

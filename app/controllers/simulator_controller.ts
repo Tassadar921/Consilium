@@ -3,6 +3,7 @@ import SimulationRepository from '#repositories/simulation_repository';
 import SimulationTurnRepository from '#repositories/simulation_turn_repository';
 import SimulationAnnouncementRepository from '#repositories/simulation_announcement_repository';
 import SimulatorService, { ClaudeResponseError } from '#services/simulator_service';
+import type SimulationAnnouncement from '#models/simulation_announcement';
 import CreditService from '#services/credit_service';
 import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
 import creditsConfig from '#config/credits';
@@ -36,6 +37,20 @@ export default class SimulatorController {
         if (!stored) return DEFAULT_VISIBLE_INDICATORS;
         // Ordre de référence ; ignore un indicateur supprimé depuis l'enregistrement du choix.
         return INDICATOR_KEYS.filter((key) => stored.includes(key));
+    }
+
+    private serializeAnnouncement(a: SimulationAnnouncement) {
+        return {
+            id: a.id,
+            announcedAtMonth: a.announcedAtMonth,
+            effectiveMonth: a.effectiveMonth,
+            text: a.text,
+            status: a.status,
+            eventTitle: (a.aiContext?.eventTitle as string | undefined) ?? null,
+            outcome: a.outcome,
+            outcomeSummary: a.outcomeSummary,
+            outcomeMonth: a.outcomeMonth,
+        };
     }
 
     public async index({ inertia, auth }: HttpContext) {
@@ -118,14 +133,7 @@ export default class SimulatorController {
                 narrative: t.narrative,
                 events: t.events,
             })),
-            announcements: announcements.map((a) => ({
-                id: a.id,
-                announcedAtMonth: a.announcedAtMonth,
-                effectiveMonth: a.effectiveMonth,
-                text: a.text,
-                status: a.status,
-                eventTitle: (a.aiContext?.eventTitle as string | undefined) ?? null,
-            })),
+            announcements: announcements.map((a) => this.serializeAnnouncement(a)),
             pendingEvents: currentTurn?.pendingEvents ?? [],
             currentTurnId: currentTurn?.id ?? null,
         });
@@ -246,16 +254,20 @@ export default class SimulatorController {
                 pendingEvents: result.pendingEvents,
             });
 
-            const dueAnnouncements = allAnnouncements.filter((a) => a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= nextMonth));
+            // Verdict de chaque mesure due : une mesure retardée reste en attente un mois de plus, les autres sont traitées (une mesure bloquée ne s'applique jamais).
+            const verdicts = new Map(result.measureVerdicts.map((verdict) => [verdict.announcementId, verdict]));
+            const dueAnnouncements = allAnnouncements.filter((a) => verdicts.has(a.id));
+            for (const announcement of dueAnnouncements) {
+                const verdict = verdicts.get(announcement.id)!;
+                announcement.outcome = verdict.outcome;
+                announcement.outcomeSummary = verdict.summary;
+                announcement.outcomeMonth = nextMonth;
+                if (verdict.outcome === 'delayed') announcement.effectiveMonth = SimulatorService.incrementMonth(nextMonth);
+                else announcement.status = 'processed';
+            }
 
             simulation.currentMonth = nextMonth;
-            await Promise.all([
-                simulation.save(),
-                ...dueAnnouncements.map((a) => {
-                    a.status = 'processed';
-                    return a.save();
-                }),
-            ]);
+            await Promise.all([simulation.save(), ...dueAnnouncements.map((a) => a.save())]);
 
             // Débit seulement une fois le tour enregistré : le joueur ne paie que ce qu'il a obtenu.
             const credits = await this.creditService.recordUsage({
@@ -275,6 +287,7 @@ export default class SimulatorController {
                 events: newTurn.events,
                 pendingEvents: newTurn.pendingEvents,
                 currentTurnId: newTurn.id,
+                announcements: dueAnnouncements.map((a) => this.serializeAnnouncement(a)),
                 credits: { charged: credits.charged, balance: credits.balance ?? user.creditBalance },
             });
         } finally {

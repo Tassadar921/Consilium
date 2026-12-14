@@ -3,13 +3,19 @@ import Anthropic from '@anthropic-ai/sdk';
 import env from '#start/env';
 import type { SimulationIndicators, SimulationEvent, PendingEvent } from '#models/simulation_turn';
 import { INDICATOR_DEFINITIONS, initialIndicators } from '#types/simulation_indicators';
+import { MEASURE_OUTCOMES, MEASURE_OUTCOME_DESCRIPTIONS, isMeasureOutcome, type MeasureOutcome } from '#types/measure_outcomes';
+import { randomInt } from 'node:crypto';
 import { DEFAULT_REGIMES, MAX_COMBINED_REGIMES, REGIME_DEFINITIONS, REGIME_KEYS, normalizeRegimes, type RegimeKey } from '#types/simulation_regimes';
 import type Simulation from '#models/simulation';
 import type SimulationTurn from '#models/simulation_turn';
 import type SimulationAnnouncement from '#models/simulation_announcement';
 
+export type MeasureVerdict = { announcementId: string; outcome: MeasureOutcome; summary: string | null };
+
 export type AdvanceMonthResult = {
     indicators: SimulationIndicators;
+    /** Verdict de chaque mesure qui devait entrer en vigueur ce mois-ci. */
+    measureVerdicts: MeasureVerdict[];
     regimes: RegimeKey[];
     narrative: string;
     events: SimulationEvent[];
@@ -83,24 +89,40 @@ export default class SimulatorService {
         const processed = allAnnouncements.filter((a) => a.status === 'processed');
         const duePending = pending.filter((a) => !a.effectiveMonth || a.effectiveMonth <= nextMonth);
         const scheduledPending = pending.filter((a) => a.effectiveMonth && a.effectiveMonth > nextMonth);
+        // Tirés par le serveur et non par Claude : le hasard ne penche ni pour ni contre le joueur.
+        const executionRolls = duePending.map(() => randomInt(1, 101));
+        const conjunctureRoll = randomInt(1, 101);
 
-        const processedText =
-            processed.length > 0
-                ? `\nRéformes en vigueur (appliquées lors des mois précédents) :\n${processed
+        const inForce = processed.filter((a) => a.outcome !== 'blocked');
+        const blocked = processed.filter((a) => a.outcome === 'blocked');
+        const processedText = [
+            inForce.length > 0
+                ? `\nRéformes en vigueur (appliquées lors des mois précédents, avec le verdict rendu sur leur mise en œuvre) :\n${inForce
                       .map((a, i) => {
-                          const since = a.effectiveMonth ?? a.announcedAtMonth;
-                          return `${i + 1}. [en vigueur depuis ${this.formatMonth(since)}, ${this.monthsDiff(since, nextMonth)} mois d'application] ${a.text.substring(0, 800).trim()}`;
+                          const since = a.outcomeMonth ?? a.effectiveMonth ?? a.announcedAtMonth;
+                          const verdict = a.outcome && a.outcome !== 'applied' ? ` [${a.outcome} : ${a.outcomeSummary ?? MEASURE_OUTCOME_DESCRIPTIONS[a.outcome]}]` : '';
+                          return `${i + 1}. [en vigueur depuis ${this.formatMonth(since)}, ${this.monthsDiff(since, nextMonth)} mois d'application]${verdict} ${a.text.substring(0, 800).trim()}`;
                       })
                       .join('\n')}`
-                : '';
+                : '',
+            blocked.length > 0
+                ? `\nMesures bloquées ou abandonnées (aucun effet juridique, mais leur échec pèse sur la crédibilité du pouvoir) :\n${blocked
+                      .map((a) => `- [${this.formatMonth(a.outcomeMonth ?? a.announcedAtMonth)}] ${a.text.substring(0, 300).trim()}${a.outcomeSummary ? ` — ${a.outcomeSummary}` : ''}`)
+                      .join('\n')}`
+                : '',
+        ].join('');
 
         const activeAnnouncementsText =
             duePending.length > 0
-                ? `\nMesures qui entrent en vigueur ce mois-ci :\n${duePending
+                ? `\nMesures qui doivent entrer en vigueur ce mois-ci (rends un verdict pour chacune dans "measureOutcomes", en tenant compte de son jet d'exécution) :\n${duePending
                       .map((a, i) => {
-                          const delayed = a.effectiveMonth && a.announcedAtMonth !== a.effectiveMonth;
-                          const prefix = delayed ? `[annoncée en ${this.formatMonth(a.announcedAtMonth)}, prend effet ce mois comme prévu] ` : '';
-                          return `${i + 1}. ${prefix}${a.text.substring(0, 800).trim()}`;
+                          const prefix =
+                              a.outcome === 'delayed'
+                                  ? `[retardée en ${this.formatMonth(a.outcomeMonth ?? a.announcedAtMonth)}${a.outcomeSummary ? ` : ${a.outcomeSummary}` : ''} ; second examen, nouveau report impossible : verdict définitif] `
+                                  : a.effectiveMonth && a.announcedAtMonth !== a.effectiveMonth
+                                    ? `[annoncée en ${this.formatMonth(a.announcedAtMonth)}, doit prendre effet ce mois] `
+                                    : '';
+                          return `${i + 1}. [jet d'exécution : ${executionRolls[i]}/100] ${prefix}${a.text.substring(0, 800).trim()}`;
                       })
                       .join('\n')}`
                 : "\nAucune mesure n'entre en vigueur ce mois-ci.";
@@ -147,18 +169,24 @@ ${previousEventsText}
 ${recentHistory}
 ${eventHistoryText}
 
+Jet de conjoncture extérieure du mois : ${conjunctureRoll}/100.
+
 Simule l'évolution de la France pour le mois de ${this.formatMonth(nextMonth)}. Tiens compte :
 - Des effets progressifs et cumulatifs de chaque mesure (certaines mettent du temps à produire leurs effets)
-- De la conjoncture économique européenne et mondiale
-- Des dynamiques politiques et sociales internes
+- Des obstacles à leur mise en œuvre et de leurs effets pervers, sans complaisance envers le gouvernement
+- De la conjoncture économique européenne et mondiale, et du jet de conjoncture
+- Des dynamiques politiques et sociales internes, dont l'usure du pouvoir
 
 Réponds UNIQUEMENT avec un objet JSON valide, sans markdown, sans texte avant ou après :
 {
+  "measureOutcomes": [
+    { "measure": <numéro de la mesure dans la liste ci-dessus>, "outcome": "${MEASURE_OUTCOMES.join('|')}", "summary": "Ce qui s'est passé pour cette mesure, en 1 phrase concrète (qui a bloqué, ce qui a été retiré, quel effet pervers…)" }
+  ],
+  "narrative": "Narration journalistique du mois : ce qui s'est passé, les tensions, le sort réel des mesures et leurs premiers effets visibles, l'ambiance politique et sociale (4-6 paragraphes)",
   "regimes": <régime(s) en vigueur à la fin du mois : tableau de 1 à ${MAX_COMBINED_REGIMES} clés parmi ${REGIME_KEYS.join(', ')}, le régime dominant en premier ; identique à aujourd'hui (${JSON.stringify(currentRegimes)}) sauf évolution du régime>,
   "indicators": {
 ${INDICATOR_DEFINITIONS.map((definition) => `    "${definition.key}": <nombre>`).join(',\n')}
   },
-  "narrative": "Narration journalistique du mois : ce qui s'est passé, les tensions, les résultats visibles des réformes, l'ambiance politique et sociale (4-6 paragraphes)",
   "events": [
     {
       "title": "Titre court de l'événement",
@@ -169,6 +197,7 @@ ${INDICATOR_DEFINITIONS.map((definition) => `    "${definition.key}": <nombre>`)
   "pendingEvents": []
 }
 
+Le tableau measureOutcomes contient exactement un élément par mesure qui devait entrer en vigueur ce mois-ci (vide s'il n'y en a aucune). Rédige measureOutcomes et la narration avant de fixer les indicateurs, qui doivent en découler.
 Les events doivent être entre 0 et 4, seulement s'il se passe quelque chose de notable. Aucun ne doit reprendre un événement déjà listé dans "Événements déjà survenus" ci-dessus, ni relancer à l'identique une situation déjà résolue.
 Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient normalement 0 ou 1 élément ; 2 éléments simultanés doivent rester rares et seulement si le contexte le justifie clairement (crises multiples et indépendantes). Chaque élément a la forme { "title": "...", "description": "...", "type": "economic|political|social|international|environmental", "advisorBrief": "Conseil du Conseiller d'État en 1-2 phrases max" }.`;
 
@@ -179,6 +208,8 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             nextMonth,
             indicators: this.withAllIndicators(currentTurn.indicators),
             regimes: currentRegimes,
+            executionRolls,
+            conjunctureRoll,
             pendingCount: pending.length,
             processedCount: processed.length,
         };
@@ -206,6 +237,7 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             indicators: this.sanitizeIndicators(parsed.indicators, this.withAllIndicators(currentTurn.indicators)),
             // Valeur inexploitable : le régime ne change pas. Accepte aussi un régime seul, au singulier.
             regimes: normalizeRegimes(parsed.regimes ?? parsed.regime) ?? currentRegimes,
+            measureVerdicts: this.parseMeasureVerdicts(parsed.measureOutcomes, duePending),
             narrative: parsed.narrative,
             events: parsed.events ?? [],
             aiContext,
@@ -238,7 +270,9 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
                 const regimes = this.regimesOf(t);
                 const regimeChange = index > 0 && !this.sameRegimes(regimes, this.regimesOf(turns[index - 1])) ? `\nÉvolution du régime : ${this.regimeNames(regimes)}` : '';
                 const monthAnnouncements = announcements.filter((a) => a.announcedAtMonth === t.month);
-                const announcementsText = monthAnnouncements.length ? `\nMesures annoncées :\n${monthAnnouncements.map((a) => `  • ${a.text.substring(0, 600).trim()}`).join('\n')}` : '';
+                const announcementsText = monthAnnouncements.length
+                    ? `\nMesures annoncées :\n${monthAnnouncements.map((a) => `  • ${a.text.substring(0, 600).trim()}${a.outcome ? ` [${a.outcome}${a.outcomeSummary ? ` : ${a.outcomeSummary}` : ''}]` : ''}`).join('\n')}`
+                    : '';
                 return `### ${this.formatMonth(t.month)}${regimeChange}\nIndicateurs : ${this.formatIndicatorsShort(t.indicators)}\nChronique : ${t.narrative}${announcementsText}`;
             })
             .join('\n\n');
@@ -297,6 +331,17 @@ Principes fondamentaux :
 - Cohérence temporelle : les effets s'accumulent et interagissent, le contexte évolue
 - Données chiffrées : les indicateurs doivent évoluer de manière réaliste et progressive, pas de sauts brutaux irréalistes
 
+Le réel résiste (règle impérative) :
+Tu n'es pas au service du joueur et tu ne valides pas ses choix : tu simules un pays qui réagit. Le joueur doit sentir qu'il gouverne contre la complexité, pas qu'il coche des cases. Sans complaisance :
+- Une annonce n'est pas un résultat. Les objectifs chiffrés que le joueur s'assigne (« ramener le chômage à 5 % ») sont des intentions, jamais des faits ; une mesure mal financée, floue ou irréaliste échoue ou coûte plus cher que prévu.
+- Toute mesure rencontre des obstacles adaptés au régime en cours : vote au Parlement et amendements, recours devant le Conseil constitutionnel ou la justice européenne, droit de l'Union, syndicats et grèves, lobbies, collectivités locales, administration lente ou réticente, capacité budgétaire, marchés financiers ; en régime autoritaire, élites, appareil sécuritaire, sabotage, fuite des capitaux, sanctions internationales.
+- Chaque mesure reçoit un verdict (une mesure ne peut être retardée qu'une fois) : ${MEASURE_OUTCOMES.map((outcome) => `${outcome} (${MEASURE_OUTCOME_DESCRIPTIONS[outcome]})`).join(' ; ')}. Le jet d'exécution de chaque mesure (1 à 100, tiré au hasard par le jeu) fixe sa fortune et tu dois le respecter : 1-15 = échec probable (blocked ou backfired), 16-40 = difficultés (watered_down ou delayed le plus souvent), 41-80 = application avec frictions, 81-100 = application favorable. La faisabilité, le soutien de la base du pouvoir, la popularité et le régime peuvent décaler le verdict d'un cran, pas davantage.
+- Même appliquée, une mesure produit des effets mitigés : délais réalistes (des mois pour une mesure fiscale, des années pour une réforme structurelle), effets pervers, contournements, perdants qui se mobilisent, coût budgétaire réel. Une mesure populaire peut être inefficace, une mesure efficace impopulaire.
+- Les ressources du pouvoir sont limitées : multiplier les réformes le même mois disperse le capital politique et la capacité administrative, et augmente les risques d'échec et de contestation.
+- L'usure du pouvoir est réelle : hors succès marquant ou réflexe d'union nationale, la popularité tend à s'éroder avec le temps, et l'opposition, la presse et la rue cherchent les failles.
+- Le monde ne s'arrête pas pour la France. Le jet de conjoncture extérieure du mois (1 à 100) colore l'environnement international : 1-20 = vents contraires (ralentissement chez les partenaires, choc énergétique, tension sur les taux…), 21-80 = conjoncture ordinaire, 81-100 = vents porteurs. Une bonne politique peut être annulée par une mauvaise conjoncture, et l'inverse.
+- Il n'existe pas de mois où tout s'améliore : chaque gain se paie quelque part (dette, inflation, tension sociale, relations extérieures…).
+
 Événements imprévus :
 De ta propre initiative, environ 1 mois sur 3, introduis un événement inattendu indépendant des décisions du gouvernement. Cet événement doit émerger naturellement du contexte de la simulation : l'état des indicateurs, la période de l'année, la conjoncture internationale fictive, les tensions latentes identifiables dans l'historique. Il peut être positif ou négatif, de toute nature (économique, social, climatique, politique, international, technologique, culturel...). Il doit être spécifique et incarné — pas un événement générique, mais quelque chose qui s'inscrit dans la réalité de cette simulation particulière.
 
@@ -322,6 +367,18 @@ ${INDICATOR_DEFINITIONS.map((definition) => `- ${definition.key} : ${definition.
 
 Simulation : "${simulation.name}"
 Démarrée en : ${this.formatMonth(simulation.startMonth)}${context}`;
+    }
+
+    /** Un verdict par mesure due ; une mesure oubliée par Claude est considérée comme appliquée. */
+    private parseMeasureVerdicts(raw: unknown, duePending: SimulationAnnouncement[]): MeasureVerdict[] {
+        const items = Array.isArray(raw) ? raw : [];
+        return duePending.map((announcement, index) => {
+            const item = items.find((candidate) => Number(candidate?.measure) === index + 1) as { outcome?: unknown; summary?: unknown } | undefined;
+            const summary = typeof item?.summary === 'string' && item.summary.trim() ? item.summary.trim().substring(0, 500) : null;
+            const outcome = isMeasureOutcome(item?.outcome) ? item.outcome : 'applied';
+            // Un seul report possible : une mesure déjà retardée et de nouveau reportée est abandonnée.
+            return { announcementId: announcement.id, outcome: outcome === 'delayed' && announcement.outcome === 'delayed' ? 'blocked' : outcome, summary };
+        });
     }
 
     private regimesOf(turn: SimulationTurn): RegimeKey[] {

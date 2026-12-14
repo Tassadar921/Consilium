@@ -199,7 +199,22 @@ export class SignupBonusClaimSchema extends BaseModel {
 }
 
 export class SimulationAnnouncementSchema extends BaseModel {
-    static $columns = ['aiContext', 'announcedAtMonth', 'createdAt', 'effectiveMonth', 'id', 'immediateReaction', 'reactionIndicators', 'simulationId', 'status', 'text', 'updatedAt'] as const;
+    static $columns = [
+        'aiContext',
+        'announcedAtMonth',
+        'createdAt',
+        'effectiveMonth',
+        'id',
+        'immediateReaction',
+        'outcome',
+        'outcomeMonth',
+        'outcomeSummary',
+        'reactionIndicators',
+        'simulationId',
+        'status',
+        'text',
+        'updatedAt',
+    ] as const;
     $columns = SimulationAnnouncementSchema.$columns;
     @column()
     declare aiContext: any | null;
@@ -213,6 +228,12 @@ export class SimulationAnnouncementSchema extends BaseModel {
     declare id: string;
     @column()
     declare immediateReaction: string | null;
+    @column()
+    declare outcome: string | null;
+    @column()
+    declare outcomeMonth: string | null;
+    @column()
+    declare outcomeSummary: string | null;
     @column()
     declare reactionIndicators: any | null;
     @column()
