@@ -24,6 +24,12 @@ const routes = {
     tokens: [{"old":"/simulation","type":0,"val":"simulation","end":""}],
     types: placeholder as Registry['simulator.store']['types'],
   },
+  'simulator.visibleIndicators': {
+    methods: ["PUT"],
+    pattern: '/simulation/indicators',
+    tokens: [{"old":"/simulation/indicators","type":0,"val":"simulation","end":""},{"old":"/simulation/indicators","type":0,"val":"indicators","end":""}],
+    types: placeholder as Registry['simulator.visibleIndicators']['types'],
+  },
   'simulator.show': {
     methods: ["GET","HEAD"],
     pattern: '/simulation/:id',

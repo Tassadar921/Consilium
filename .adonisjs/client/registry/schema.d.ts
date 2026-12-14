@@ -43,6 +43,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/simulator_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'simulator.visibleIndicators': {
+    methods: ["PUT"]
+    pattern: '/simulation/indicators'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/simulator').visibleIndicatorsValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/simulator').visibleIndicatorsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/simulator_controller').default['updateVisibleIndicators']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/simulator_controller').default['updateVisibleIndicators']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'simulator.show': {
     methods: ["GET","HEAD"]
     pattern: '/simulation/:id'

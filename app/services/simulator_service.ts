@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import Anthropic from '@anthropic-ai/sdk';
 import env from '#start/env';
 import type { SimulationIndicators, SimulationEvent, PendingEvent } from '#models/simulation_turn';
+import { INDICATOR_DEFINITIONS, initialIndicators } from '#types/simulation_indicators';
 import type Simulation from '#models/simulation';
 import type SimulationTurn from '#models/simulation_turn';
 import type SimulationAnnouncement from '#models/simulation_announcement';
@@ -34,52 +35,6 @@ export class ClaudeResponseError extends Error {
     }
 }
 
-const INDICATORS_SCHEMA = {
-    gdp_growth: 'Croissance du PIB en % annualisé (ex: 1.2 = +1.2%)',
-    unemployment: 'Taux de chômage en % (ex: 7.3)',
-    inflation: "Taux d'inflation en % annualisé (ex: 2.1)",
-    purchasing_power: "Indice de pouvoir d'achat des ménages (base 100 = début simulation, ex: 98.5 = -1.5%)",
-    deficit_pct_gdp: 'Déficit public en % du PIB (positif = déficit, ex: 4.5)',
-    debt_pct_gdp: 'Dette publique en % du PIB (ex: 112.0)',
-    sovereign_spread: 'Spread OAT 10 ans / Bund allemand en points de base (ex: 75 = 0.75%). Reflète la confiance des marchés dans la solvabilité de la France.',
-    trade_balance: "Balance commerciale en milliards d'euros par mois (négatif = déficit)",
-    business_confidence: 'Indice de confiance des entreprises, 0-100',
-    consumer_confidence: 'Indice de confiance des ménages, 0-100',
-    popularity: 'Popularité présidentielle en % (0-100)',
-    institutional_trust: 'Confiance dans les institutions (parlement, justice, police, armée), 0-100',
-    social_tension: 'Niveau de tension sociale, 0-100 (0 = calme, 100 = crise insurrectionnelle)',
-    security_index: 'Indice de sécurité publique, 0-100 (criminalité, ordre public, sentiment de sécurité)',
-    diplomatic_influence: 'Influence diplomatique et rayonnement international de la France, 0-100 (poids dans les négociations, crédibilité, alliances)',
-    energy_independence: 'Indépendance énergétique en % (production nationale / consommation totale), 0-100 (55 = France produit 55% de ses besoins énergétiques)',
-    inequality_index: "Indice d'égalité sociale, 0-100 (0 = très inégalitaire, 100 = parfaitement égalitaire). Reflète la distribution des revenus et patrimoines.",
-    healthcare_quality: 'Qualité du système de santé, 0-100 (accès aux soins, délais, qualité, déserts médicaux, personnel soignant)',
-    education_index: "Niveau de l'éducation nationale, 0-100 (résultats scolaires PISA, taux de décrochage, qualité des enseignants, accès à l'enseignement supérieur)",
-    housing_affordability: 'Accessibilité au logement, 0-100 (0 = crise sévère, rapport prix/revenus très défavorable ; 100 = logement très accessible)',
-};
-
-const INITIAL_INDICATORS: SimulationIndicators = {
-    gdp_growth: 1.1,
-    unemployment: 7.3,
-    inflation: 1.8,
-    purchasing_power: 100,
-    deficit_pct_gdp: 6.1,
-    debt_pct_gdp: 113.5,
-    sovereign_spread: 75,
-    trade_balance: -5.2,
-    business_confidence: 48,
-    consumer_confidence: 40,
-    popularity: 38,
-    institutional_trust: 32,
-    social_tension: 35,
-    security_index: 62,
-    diplomatic_influence: 72,
-    energy_independence: 55,
-    inequality_index: 42,
-    healthcare_quality: 68,
-    education_index: 61,
-    housing_affordability: 35,
-};
-
 export default class SimulatorService {
     private client: Anthropic;
 
@@ -88,7 +43,12 @@ export default class SimulatorService {
     }
 
     getInitialIndicators(): SimulationIndicators {
-        return { ...INITIAL_INDICATORS };
+        return initialIndicators();
+    }
+
+    /** Complète les indicateurs d'un tour (un indicateur ajouté depuis n'y figure pas) avec leur valeur initiale. */
+    withAllIndicators(indicators: Partial<SimulationIndicators> | null | undefined): SimulationIndicators {
+        return { ...initialIndicators(), ...indicators };
     }
 
     streamAdvisor(simulation: Simulation, turns: SimulationTurn[], announcements: SimulationAnnouncement[], messages: Array<{ role: 'user' | 'assistant'; content: string }>): AdvisorStream {
@@ -114,7 +74,7 @@ export default class SimulatorService {
 
     async advanceMonth(simulation: Simulation, currentTurn: SimulationTurn, nextMonth: string, allTurns: SimulationTurn[], allAnnouncements: SimulationAnnouncement[]): Promise<AdvanceMonthResult> {
         const systemPrompt = this.buildSystemPrompt(simulation);
-        const indicatorsDescription = this.formatIndicators(currentTurn.indicators);
+        const indicatorsDescription = this.formatIndicators(this.withAllIndicators(currentTurn.indicators));
 
         const pending = allAnnouncements.filter((a) => a.status === 'pending');
         const processed = allAnnouncements.filter((a) => a.status === 'processed');
@@ -191,26 +151,7 @@ Simule l'évolution de la France pour le mois de ${this.formatMonth(nextMonth)}.
 Réponds UNIQUEMENT avec un objet JSON valide, sans markdown, sans texte avant ou après :
 {
   "indicators": {
-    "gdp_growth": <nombre, croissance annualisée en %>,
-    "unemployment": <nombre, taux de chômage en %>,
-    "inflation": <nombre, taux annualisé en %>,
-    "purchasing_power": <nombre, indice base 100>,
-    "deficit_pct_gdp": <nombre, % du PIB, positif = déficit>,
-    "debt_pct_gdp": <nombre, % du PIB>,
-    "sovereign_spread": <nombre, points de base OAT/Bund>,
-    "trade_balance": <nombre, milliards €/mois>,
-    "business_confidence": <nombre 0-100>,
-    "consumer_confidence": <nombre 0-100>,
-    "popularity": <nombre 0-100>,
-    "institutional_trust": <nombre 0-100>,
-    "social_tension": <nombre 0-100>,
-    "security_index": <nombre 0-100>,
-    "diplomatic_influence": <nombre 0-100>,
-    "energy_independence": <nombre 0-100>,
-    "inequality_index": <nombre 0-100>,
-    "healthcare_quality": <nombre 0-100>,
-    "education_index": <nombre 0-100>,
-    "housing_affordability": <nombre 0-100>
+${INDICATOR_DEFINITIONS.map((definition) => `    "${definition.key}": <nombre>`).join(',\n')}
   },
   "narrative": "Narration journalistique du mois : ce qui s'est passé, les tensions, les résultats visibles des réformes, l'ambiance politique et sociale (4-6 paragraphes)",
   "events": [
@@ -231,7 +172,7 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             userPrompt,
             currentMonth: currentTurn.month,
             nextMonth,
-            indicators: currentTurn.indicators,
+            indicators: this.withAllIndicators(currentTurn.indicators),
             pendingCount: pending.length,
             processedCount: processed.length,
         };
@@ -256,7 +197,7 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
         const pendingEvents: PendingEvent[] = (parsed.pendingEvents ?? []).map((e: Omit<PendingEvent, 'id'>) => ({ id: randomUUID(), ...e }));
 
         return {
-            indicators: parsed.indicators,
+            indicators: this.sanitizeIndicators(parsed.indicators, this.withAllIndicators(currentTurn.indicators)),
             narrative: parsed.narrative,
             events: parsed.events ?? [],
             aiContext,
@@ -323,8 +264,12 @@ ${turnsText || "La simulation vient de démarrer, aucun mois simulé pour l'inst
             `Dette ${indicators.debt_pct_gdp.toFixed(1)}% PIB`,
             `Spread ${indicators.sovereign_spread.toFixed(0)}pb`,
             `Popularité ${indicators.popularity.toFixed(0)}%`,
+            // Absent des tours joués avant l'ajout de cet indicateur.
+            indicators.parliament_support === undefined ? null : `Soutien parlementaire ${indicators.parliament_support.toFixed(0)}%`,
             `Tension ${indicators.social_tension.toFixed(0)}/100`,
-        ].join(' | ');
+        ]
+            .filter(Boolean)
+            .join(' | ');
     }
 
     private buildSystemPrompt(simulation: Simulation): string {
@@ -350,21 +295,25 @@ Diversité de la conjoncture internationale : assure-toi qu'une part régulière
 Environ 1 mois sur 3, si un événement significatif (imprévu ou découlant du contexte) justifie une décision gouvernementale directe, ajoute un élément au tableau "pendingEvents". Un événement de ce type représente un défi ou une opportunité qui appelle une réponse concrète du chef du gouvernement. Il peut ou non coïncider avec un événement déjà dans la liste "events". Le champ "advisorBrief" doit être une recommandation directe du Conseiller d'État en 1-2 phrases maximum : ce qu'il suggère de faire et pourquoi, de façon dense et professionnelle. Les mois sans situation particulière retournent un tableau vide. Il est possible, rarement, d'avoir deux pendingEvents indépendants le même mois si le contexte le justifie clairement (deux crises distinctes qui se chevauchent) — ce doit rester l'exception.
 
 Les indicateurs à suivre :
-${Object.entries(INDICATORS_SCHEMA)
-    .map(([k, v]) => `- ${k} : ${v}`)
-    .join('\n')}
+${INDICATOR_DEFINITIONS.map((definition) => `- ${definition.key} : ${definition.description}`).join('\n')}
 
 Simulation : "${simulation.name}"
 Démarrée en : ${this.formatMonth(simulation.startMonth)}${context}`;
     }
 
     private formatIndicators(indicators: SimulationIndicators): string {
-        return Object.entries(indicators)
-            .map(([k, v]) => {
-                const desc = INDICATORS_SCHEMA[k as keyof typeof INDICATORS_SCHEMA];
-                return `- ${desc.split(' (')[0]} : ${v}`;
+        return INDICATOR_DEFINITIONS.map((definition) => `- ${definition.description.split(' (')[0]} : ${indicators[definition.key]}`).join('\n');
+    }
+
+    /** Garde la valeur précédente pour tout indicateur absent ou non numérique dans la réponse de Claude. */
+    private sanitizeIndicators(raw: unknown, previous: SimulationIndicators): SimulationIndicators {
+        const values = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+        return Object.fromEntries(
+            INDICATOR_DEFINITIONS.map((definition) => {
+                const value = Number(values[definition.key]);
+                return [definition.key, Number.isFinite(value) ? value : previous[definition.key]];
             })
-            .join('\n');
+        ) as SimulationIndicators;
     }
 
     private parseJson(text: string): any {

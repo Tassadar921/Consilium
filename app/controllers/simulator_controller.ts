@@ -9,7 +9,9 @@ import creditsConfig from '#config/credits';
 import AiActionEnum from '#types/enum/ai_action_enum';
 import logger from '@adonisjs/core/services/logger';
 import { extractDocumentText } from '#services/document_extractor_service';
-import { announceValidator, createSimulationValidator, respondEventValidator } from '#validators/simulator';
+import { announceValidator, createSimulationValidator, respondEventValidator, visibleIndicatorsValidator } from '#validators/simulator';
+import UserRepository from '#repositories/user_repository';
+import { DEFAULT_VISIBLE_INDICATORS, INDICATOR_KEYS, type IndicatorKey } from '#types/simulation_indicators';
 
 export default class SimulatorController {
     constructor(
@@ -18,8 +20,22 @@ export default class SimulatorController {
         private readonly announcementRepository: SimulationAnnouncementRepository = new SimulationAnnouncementRepository(),
         private readonly simulatorService: SimulatorService = new SimulatorService(),
         private readonly creditService: CreditService = new CreditService(),
-        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository()
+        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository(),
+        private readonly userRepository: UserRepository = new UserRepository()
     ) {}
+
+    /** Choix des indicateurs affichés, propre à chaque joueur et commun à toutes ses parties. */
+    public async updateVisibleIndicators({ request, auth, response }: HttpContext) {
+        const { keys } = await request.validateUsing(visibleIndicatorsValidator);
+        await this.userRepository.updateVisibleIndicators(auth.user!.id, keys ?? null);
+        return response.ok({ visibleIndicators: this.visibleIndicatorsOf(keys ?? null) });
+    }
+
+    private visibleIndicatorsOf(stored: string[] | null): IndicatorKey[] {
+        if (!stored) return DEFAULT_VISIBLE_INDICATORS;
+        // Ordre de référence ; ignore un indicateur supprimé depuis l'enregistrement du choix.
+        return INDICATOR_KEYS.filter((key) => stored.includes(key));
+    }
 
     public async index({ inertia, auth }: HttpContext) {
         const simulations = await this.simulationRepository.findByUser(auth.user!.id);
@@ -62,7 +78,7 @@ export default class SimulatorController {
         return response.redirect().toRoute('simulator.show', { id: simulation.id });
     }
 
-    public async show({ inertia, simulation }: HttpContext) {
+    public async show({ inertia, simulation, auth }: HttpContext) {
         const [turns, announcements, advanceMonthEstimate, advisorEstimate] = await Promise.all([
             this.turnRepository.findBySimulation(simulation.id),
             this.announcementRepository.findBySimulation(simulation.id),
@@ -85,7 +101,9 @@ export default class SimulatorController {
                 currentMonth: simulation.currentMonth,
                 context: simulation.context,
             },
-            currentIndicators: currentTurn?.indicators ?? this.simulatorService.getInitialIndicators(),
+            // Complétés par les valeurs initiales : un indicateur ajouté depuis le dernier tour part de là au tour suivant.
+            currentIndicators: this.simulatorService.withAllIndicators(currentTurn?.indicators),
+            visibleIndicators: this.visibleIndicatorsOf(auth.user!.visibleIndicators),
             turns: turns.map((t) => ({
                 id: t.id,
                 month: t.month,

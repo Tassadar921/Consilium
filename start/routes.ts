@@ -7,6 +7,7 @@ router.on('/').renderInertia('home', {}).as('home');
 
 router.get('/simulation', [controllers.Simulator, 'index']).as('simulator.index').use([middleware.auth(), middleware.terms(), middleware.dailyRefill()]);
 router.post('/simulation', [controllers.Simulator, 'store']).as('simulator.store').use([middleware.auth(), middleware.terms()]);
+router.put('/simulation/indicators', [controllers.Simulator, 'updateVisibleIndicators']).as('simulator.visibleIndicators').use([middleware.auth(), middleware.terms()]);
 
 router
     .group((): void => {

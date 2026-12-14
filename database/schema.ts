@@ -308,7 +308,21 @@ export class UserTokenSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-    static $columns = ['acceptedTermsAt', 'createdAt', 'creditBalance', 'deletionWarningSentAt', 'email', 'enabled', 'id', 'lastLoginAt', 'password', 'role', 'updatedAt', 'username'] as const;
+    static $columns = [
+        'acceptedTermsAt',
+        'createdAt',
+        'creditBalance',
+        'deletionWarningSentAt',
+        'email',
+        'enabled',
+        'id',
+        'lastLoginAt',
+        'password',
+        'role',
+        'updatedAt',
+        'username',
+        'visibleIndicators',
+    ] as const;
     $columns = UserSchema.$columns;
     @column.dateTime()
     declare acceptedTermsAt: DateTime | null;
@@ -334,4 +348,6 @@ export class UserSchema extends BaseModel {
     declare updatedAt: DateTime | null;
     @column()
     declare username: string;
+    @column()
+    declare visibleIndicators: any | null;
 }

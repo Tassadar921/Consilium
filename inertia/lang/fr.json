@@ -373,7 +373,18 @@
             "inequality_index": "Égalité sociale",
             "healthcare_quality": "Qualité santé",
             "education_index": "Éducation",
-            "housing_affordability": "Accès au logement"
+            "housing_affordability": "Accès au logement",
+            "parliament_support": "Soutien parlementaire",
+            "business_failures": "Défaillances d'entreprises",
+            "interest_rate_10y": "Taux d'emprunt à 10 ans",
+            "public_spending_pct_gdp": "Dépenses publiques / PIB",
+            "tax_burden_pct_gdp": "Prélèvements obligatoires",
+            "youth_unemployment": "Chômage des jeunes",
+            "employment_rate": "Taux d'emploi",
+            "poverty_rate": "Taux de pauvreté",
+            "fertility_rate": "Fécondité",
+            "ghg_emissions": "Émissions de GES",
+            "defense_spending_pct_gdp": "Dépenses de défense / PIB"
         },
         "chronicle": "Chronique du mois",
         "events": {
@@ -426,6 +437,27 @@
             "charged": "Mois simulé : −{amount}",
             "advisorEstimate": "Environ {amount} par question (le coût augmente avec la longueur de la partie).",
             "recharge": "Recharger"
+        },
+        "indicatorCategories": {
+            "politics": "Politique",
+            "economy": "Économie",
+            "publicFinances": "Finances publiques",
+            "society": "Emploi et société",
+            "publicServices": "Services publics",
+            "environment": "Énergie et environnement",
+            "international": "International"
+        },
+        "indicatorPicker": {
+            "open": "Personnaliser les indicateurs",
+            "openWithHidden": "Personnaliser ({n} masqué) | Personnaliser ({n} masqué) | Personnaliser ({n} masqués)",
+            "title": "Indicateurs affichés",
+            "description": "Choisissez les indicateurs à afficher en haut de vos simulations ({shown} sur {total}). Les autres restent simulés et pris en compte, ils sont seulement masqués.",
+            "noneShown": "Tous les indicateurs sont masqués.",
+            "reset": "Sélection par défaut",
+            "showAll": "Tout afficher",
+            "hideAll": "Tout masquer",
+            "close": "Terminé",
+            "saveError": "Votre choix d'indicateurs n'a pas pu être enregistré."
         }
     },
     "credits": {

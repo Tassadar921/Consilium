@@ -8,37 +8,18 @@ import { Button } from '~/components/ui/button';
 import { Link } from '@adonisjs/inertia/vue';
 import { Textarea } from '~/components/ui/textarea';
 import MonthPicker from '~/components/month-picker.vue';
-import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
+import { Send, ChevronRight, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
 import { marked } from 'marked';
+import IndicatorGrid from '~/components/simulation/indicator-grid.vue';
+import type { IndicatorKey, SimulationIndicators } from '#types/simulation_indicators';
 import { toast } from 'vue-sonner';
 
-interface SimulationIndicators {
-    gdp_growth: number;
-    unemployment: number;
-    inflation: number;
-    purchasing_power: number;
-    deficit_pct_gdp: number;
-    debt_pct_gdp: number;
-    sovereign_spread: number;
-    trade_balance: number;
-    business_confidence: number;
-    consumer_confidence: number;
-    popularity: number;
-    institutional_trust: number;
-    social_tension: number;
-    security_index: number;
-    diplomatic_influence: number;
-    energy_independence: number;
-    inequality_index: number;
-    healthcare_quality: number;
-    education_index: number;
-    housing_affordability: number;
-}
+type TurnIndicators = Partial<SimulationIndicators>;
 
 interface SimulationTurn {
     id: string;
     month: string;
-    indicators: SimulationIndicators;
+    indicators: TurnIndicators;
     narrative: string;
     events: { title: string; description: string; type: string }[];
 }
@@ -69,53 +50,12 @@ const props = defineProps<{
         currentMonth: string;
         context: string | null;
     };
-    currentIndicators: {
-        gdp_growth: number;
-        unemployment: number;
-        inflation: number;
-        purchasing_power: number;
-        deficit_pct_gdp: number;
-        debt_pct_gdp: number;
-        sovereign_spread: number;
-        trade_balance: number;
-        business_confidence: number;
-        consumer_confidence: number;
-        popularity: number;
-        institutional_trust: number;
-        social_tension: number;
-        security_index: number;
-        diplomatic_influence: number;
-        energy_independence: number;
-        inequality_index: number;
-        healthcare_quality: number;
-        education_index: number;
-        housing_affordability: number;
-    };
+    currentIndicators: SimulationIndicators;
+    visibleIndicators: IndicatorKey[];
     turns: {
         id: string;
         month: string;
-        indicators: {
-            gdp_growth: number;
-            unemployment: number;
-            inflation: number;
-            purchasing_power: number;
-            deficit_pct_gdp: number;
-            debt_pct_gdp: number;
-            sovereign_spread: number;
-            trade_balance: number;
-            business_confidence: number;
-            consumer_confidence: number;
-            popularity: number;
-            institutional_trust: number;
-            social_tension: number;
-            security_index: number;
-            diplomatic_influence: number;
-            energy_independence: number;
-            inequality_index: number;
-            healthcare_quality: number;
-            education_index: number;
-            housing_affordability: number;
-        };
+        indicators: TurnIndicators;
         narrative: string;
         events: { title: string; description: string; type: string }[];
     }[];
@@ -171,34 +111,6 @@ function effectiveMonthLabel(ann: SimulationAnnouncement): string | null {
         : t('simulator.measures.effectiveMonthSince', { month: formatMonth(ann.effectiveMonth) });
 }
 
-const INDICATORS_CONFIG: { key: keyof SimulationIndicators; goodDirection: 'up' | 'down'; format: (v: number) => string }[] = [
-    { key: 'popularity', goodDirection: 'up', format: (v) => `${v.toFixed(0)}%` },
-    { key: 'institutional_trust', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'diplomatic_influence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'gdp_growth', goodDirection: 'up', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}%` },
-    { key: 'unemployment', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'inflation', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'purchasing_power', goodDirection: 'up', format: (v) => `${v.toFixed(1)}` },
-    { key: 'trade_balance', goodDirection: 'up', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} Md€` },
-    { key: 'deficit_pct_gdp', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'debt_pct_gdp', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'sovereign_spread', goodDirection: 'down', format: (v) => `${v.toFixed(0)} pb` },
-    { key: 'social_tension', goodDirection: 'down', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'security_index', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'business_confidence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'consumer_confidence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'energy_independence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'inequality_index', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'healthcare_quality', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'education_index', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'housing_affordability', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-];
-
-function formatIndicator(conf: (typeof INDICATORS_CONFIG)[number], value: number | undefined): string {
-    if (value == null) return '—';
-    return conf.format(value);
-}
-
 const indicators = ref<SimulationIndicators>({ ...props.currentIndicators });
 const turns = ref<SimulationTurn[]>([...props.turns]);
 const announcements = ref<SimulationAnnouncement[]>([...props.announcements]);
@@ -208,22 +120,13 @@ const currentAnnouncements = computed(() => announcements.value.filter((a) => a.
 const activeTurn = computed(() => selectedTurn.value ?? currentTurn.value);
 const turnAnnouncements = computed(() => (activeTurn.value ? announcements.value.filter((a) => a.announcedAtMonth === activeTurn.value!.month) : []));
 
-function indicatorDelta(key: keyof SimulationIndicators): number | null {
+// Mois affiché : un mois passé tel qu'il était (indicateurs absents à l'époque : « — ») ; le mois courant complété des valeurs initiales.
+const displayedIndicators = computed<TurnIndicators>(() => (selectedTurn.value ? selectedTurn.value.indicators : { ...indicators.value, ...currentTurn.value?.indicators }));
+const previousIndicators = computed<TurnIndicators | null>(() => {
     const active = selectedTurn.value ?? turns.value[turns.value.length - 1];
-    if (!active) return null;
-    const idx = turns.value.findIndex((t) => t.id === active.id);
-    if (idx <= 0) return null;
-    const prev = turns.value[idx - 1];
-    const delta = active.indicators[key] - prev.indicators[key];
-    return isNaN(delta) ? null : delta;
-}
-
-function deltaColor(key: keyof SimulationIndicators, delta: number | null): string {
-    if (delta === null || Math.abs(delta) < 0.01) return 'text-muted-foreground';
-    const conf = INDICATORS_CONFIG.find((c) => c.key === key)!;
-    const positive = conf.goodDirection === 'up' ? delta > 0 : delta < 0;
-    return positive ? 'text-emerald-600' : 'text-red-500';
-}
+    const idx = active ? turns.value.findIndex((t) => t.id === active.id) : -1;
+    return idx > 0 ? turns.value[idx - 1].indicators : null;
+});
 
 const selectedTurn = ref<SimulationTurn | null>(null);
 const announcementText = ref('');
@@ -605,22 +508,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
             </div>
 
             <!-- Indicators grid -->
-            <div class="grid grid-cols-5 gap-3">
-                <div v-for="conf in INDICATORS_CONFIG" :key="conf.key" class="rounded-lg border bg-card p-3 space-y-1">
-                    <p class="text-xs text-muted-foreground font-medium">{{ $t(`simulator.indicators.${conf.key}`) }}</p>
-                    <p class="text-xl font-bold tabular-nums">
-                        {{ formatIndicator(conf, (selectedTurn ?? currentTurn)?.indicators[conf.key] ?? indicators[conf.key]) }}
-                    </p>
-                    <div class="flex items-center gap-1 text-xs">
-                        <template v-if="indicatorDelta(conf.key) !== null">
-                            <TrendingUp v-if="(indicatorDelta(conf.key) ?? 0) > 0.005" class="size-3" :class="deltaColor(conf.key, indicatorDelta(conf.key))" />
-                            <TrendingDown v-else-if="(indicatorDelta(conf.key) ?? 0) < -0.005" class="size-3" :class="deltaColor(conf.key, indicatorDelta(conf.key))" />
-                            <Minus v-else class="size-3 text-muted-foreground" />
-                            <span :class="deltaColor(conf.key, indicatorDelta(conf.key))">{{ (indicatorDelta(conf.key) ?? 0) > 0 ? '+' : '' }}{{ (indicatorDelta(conf.key) ?? 0).toFixed(1) }}</span>
-                        </template>
-                    </div>
-                </div>
-            </div>
+            <IndicatorGrid :values="displayedIndicators" :previous="previousIndicators" :visible-keys="props.visibleIndicators" />
 
             <!-- Narrative -->
             <div v-if="(selectedTurn ?? currentTurn)?.narrative" class="rounded-lg border bg-card p-4 space-y-3">
