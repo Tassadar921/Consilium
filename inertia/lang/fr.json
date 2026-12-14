@@ -343,8 +343,6 @@
             "name": "Nom",
             "namePlaceholder": "Ex : Programme économique 2026",
             "startMonth": "Mois de départ (YYYY-MM)",
-            "context": "Contexte initial (optionnel)",
-            "contextPlaceholder": "Décris un contexte particulier : crise économique, gouvernement de droite, pression internationale...",
             "cancel": "Annuler",
             "submit": "Créer"
         },

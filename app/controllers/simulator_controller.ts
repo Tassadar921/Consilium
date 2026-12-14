@@ -56,7 +56,7 @@ export default class SimulatorController {
     }
 
     public async store({ request, response, auth }: HttpContext) {
-        const { name, startMonth, context } = await request.validateUsing(createSimulationValidator);
+        const { name, startMonth } = await request.validateUsing(createSimulationValidator);
 
         const simulation = await this.simulationRepository.create({
             userId: auth.user!.id,
@@ -64,7 +64,8 @@ export default class SimulatorController {
             status: 'active',
             startMonth,
             currentMonth: startMonth,
-            context: context ?? null,
+            // Pas de contexte de départ : toute partie part de la France actuelle (seules d'anciennes parties en ont un).
+            context: null,
         });
 
         const initialIndicators = this.simulatorService.getInitialIndicators();
