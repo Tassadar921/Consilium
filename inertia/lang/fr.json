@@ -343,8 +343,6 @@
             "name": "Nom",
             "namePlaceholder": "Ex : Programme économique 2026",
             "startMonth": "Mois de départ (YYYY-MM)",
-            "context": "Contexte initial (optionnel)",
-            "contextPlaceholder": "Décris un contexte particulier : crise économique, gouvernement de droite, pression internationale...",
             "cancel": "Annuler",
             "submit": "Créer"
         },
@@ -373,7 +371,19 @@
             "inequality_index": "Égalité sociale",
             "healthcare_quality": "Qualité santé",
             "education_index": "Éducation",
-            "housing_affordability": "Accès au logement"
+            "housing_affordability": "Accès au logement",
+            "power_base_support": "Soutien de la base du pouvoir",
+            "civil_liberties": "Libertés publiques",
+            "business_failures": "Défaillances d'entreprises",
+            "interest_rate_10y": "Taux d'emprunt à 10 ans",
+            "public_spending_pct_gdp": "Dépenses publiques / PIB",
+            "tax_burden_pct_gdp": "Prélèvements obligatoires",
+            "youth_unemployment": "Chômage des jeunes",
+            "employment_rate": "Taux d'emploi",
+            "poverty_rate": "Taux de pauvreté",
+            "fertility_rate": "Fécondité",
+            "ghg_emissions": "Émissions de GES",
+            "defense_spending_pct_gdp": "Dépenses de défense / PIB"
         },
         "chronicle": "Chronique du mois",
         "events": {
@@ -426,6 +436,107 @@
             "charged": "Mois simulé : −{amount}",
             "advisorEstimate": "Environ {amount} par question (le coût augmente avec la longueur de la partie).",
             "recharge": "Recharger"
+        },
+        "indicatorCategories": {
+            "politics": "Politique",
+            "economy": "Économie",
+            "publicFinances": "Finances publiques",
+            "society": "Emploi et société",
+            "publicServices": "Services publics",
+            "environment": "Énergie et environnement",
+            "international": "International"
+        },
+        "indicatorPicker": {
+            "open": "Personnaliser les indicateurs",
+            "openWithHidden": "Personnaliser ({n} masqué) | Personnaliser ({n} masqué) | Personnaliser ({n} masqués)",
+            "title": "Indicateurs affichés",
+            "description": "Choisissez les indicateurs à afficher en haut de vos simulations ({shown} sur {total}). Les autres restent simulés et pris en compte, ils sont seulement masqués.",
+            "noneShown": "Tous les indicateurs sont masqués.",
+            "reset": "Sélection par défaut",
+            "showAll": "Tout afficher",
+            "hideAll": "Tout masquer",
+            "close": "Terminé",
+            "saveError": "Votre choix d'indicateurs n'a pas pu être enregistré."
+        },
+        "regimes": {
+            "representative_democracy": {
+                "name": "Démocratie représentative",
+                "powerBase": "Soutien parlementaire",
+                "description": "Le pouvoir vient d'élections libres et d'une majorité à l'Assemblée nationale."
+            },
+            "direct_democracy": {
+                "name": "Démocratie directe",
+                "powerBase": "Adhésion aux votes",
+                "description": "Les citoyens tranchent les grandes décisions par référendum et peuvent révoquer les dirigeants."
+            },
+            "illiberal_democracy": {
+                "name": "Démocratie illibérale",
+                "powerBase": "Solidité de la majorité",
+                "description": "Les élections ont lieu, mais médias, justice et opposition sont sous pression."
+            },
+            "constitutional_monarchy": {
+                "name": "Monarchie constitutionnelle",
+                "powerBase": "Soutien Couronne et Parlement",
+                "description": "Un monarque héréditaire incarne l'État, dans le cadre d'une Constitution."
+            },
+            "absolute_monarchy": {
+                "name": "Monarchie absolue",
+                "powerBase": "Fidélité de la cour",
+                "description": "Le monarque concentre les pouvoirs et gouverne par ordonnances."
+            },
+            "dictatorship": {
+                "name": "Dictature",
+                "powerBase": "Loyauté de l'armée",
+                "description": "Le dirigeant gouverne par décret et tient par la loyauté de l'armée et des élites."
+            },
+            "military_junta": {
+                "name": "Junte militaire",
+                "powerBase": "Cohésion de l'état-major",
+                "description": "Un collège d'officiers gouverne sous état d'urgence, entre rivalités de généraux."
+            },
+            "one_party_state": {
+                "name": "Parti unique",
+                "powerBase": "Soutien du parti",
+                "description": "Un parti unique encadre l'État et la société ; le pouvoir se joue dans ses instances."
+            },
+            "theocracy": {
+                "name": "Théocratie",
+                "powerBase": "Soutien du clergé",
+                "description": "Les lois doivent être conformes à la doctrine religieuse, sous le contrôle du clergé."
+            },
+            "technocracy": {
+                "name": "Technocratie",
+                "powerBase": "Confiance des experts et créanciers",
+                "description": "Des experts nommés gouvernent au nom de la compétence, souvent en temps de crise."
+            },
+            "oligarchy": {
+                "name": "Oligarchie",
+                "powerBase": "Soutien des milieux d'affaires",
+                "description": "Un petit cercle de grandes fortunes contrôle de fait les décisions."
+            },
+            "provisional_government": {
+                "name": "Gouvernement provisoire",
+                "powerBase": "Soutien des forces de la transition",
+                "description": "Un pouvoir de transition gouverne sans Constitution stable, en attendant la suite."
+            }
+        },
+        "regimeChanged": "Changement de régime : {regime}.",
+        "regimeDominant": "Régime dominant",
+        "regimeComponent": "Composante",
+        "measureOutcomes": {
+            "title": "Sort des mesures ce mois-ci",
+            "applied": "Appliquée",
+            "watered_down": "Édulcorée",
+            "delayed": "Retardée",
+            "blocked": "Bloquée",
+            "backfired": "Contre-productive"
+        },
+        "preparation": {
+            "label": "Préparation : {level}",
+            "solid": "solide",
+            "adequate": "correcte",
+            "fragile": "fragile",
+            "improvised": "improvisée"
         }
     },
     "credits": {

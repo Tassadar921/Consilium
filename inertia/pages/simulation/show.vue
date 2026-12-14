@@ -8,37 +8,23 @@ import { Button } from '~/components/ui/button';
 import { Link } from '@adonisjs/inertia/vue';
 import { Textarea } from '~/components/ui/textarea';
 import MonthPicker from '~/components/month-picker.vue';
-import { Send, ChevronRight, TrendingUp, TrendingDown, Minus, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
+import { Send, ChevronRight, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
 import { marked } from 'marked';
+import IndicatorGrid from '~/components/simulation/indicator-grid.vue';
+import type { IndicatorKey, SimulationIndicators } from '#types/simulation_indicators';
+import { DEFAULT_REGIMES, type RegimeKey } from '#types/simulation_regimes';
+import RegimeBadges from '~/components/simulation/regime-badges.vue';
+import MeasureOutcomeBadge from '~/components/simulation/measure-outcome.vue';
+import type { MeasureOutcome, PreparationLevel } from '#types/measure_outcomes';
 import { toast } from 'vue-sonner';
 
-interface SimulationIndicators {
-    gdp_growth: number;
-    unemployment: number;
-    inflation: number;
-    purchasing_power: number;
-    deficit_pct_gdp: number;
-    debt_pct_gdp: number;
-    sovereign_spread: number;
-    trade_balance: number;
-    business_confidence: number;
-    consumer_confidence: number;
-    popularity: number;
-    institutional_trust: number;
-    social_tension: number;
-    security_index: number;
-    diplomatic_influence: number;
-    energy_independence: number;
-    inequality_index: number;
-    healthcare_quality: number;
-    education_index: number;
-    housing_affordability: number;
-}
+type TurnIndicators = Partial<SimulationIndicators>;
 
 interface SimulationTurn {
     id: string;
     month: string;
-    indicators: SimulationIndicators;
+    indicators: TurnIndicators;
+    regimes: RegimeKey[];
     narrative: string;
     events: { title: string; description: string; type: string }[];
 }
@@ -50,6 +36,11 @@ interface SimulationAnnouncement {
     text: string;
     status: 'pending' | 'processed';
     eventTitle: string | null;
+    outcome: MeasureOutcome | null;
+    outcomeSummary: string | null;
+    outcomeMonth: string | null;
+    preparation: PreparationLevel | null;
+    preparationReason: string | null;
 }
 
 type PendingEvent = {
@@ -69,53 +60,13 @@ const props = defineProps<{
         currentMonth: string;
         context: string | null;
     };
-    currentIndicators: {
-        gdp_growth: number;
-        unemployment: number;
-        inflation: number;
-        purchasing_power: number;
-        deficit_pct_gdp: number;
-        debt_pct_gdp: number;
-        sovereign_spread: number;
-        trade_balance: number;
-        business_confidence: number;
-        consumer_confidence: number;
-        popularity: number;
-        institutional_trust: number;
-        social_tension: number;
-        security_index: number;
-        diplomatic_influence: number;
-        energy_independence: number;
-        inequality_index: number;
-        healthcare_quality: number;
-        education_index: number;
-        housing_affordability: number;
-    };
+    currentIndicators: SimulationIndicators;
+    visibleIndicators: IndicatorKey[];
     turns: {
         id: string;
         month: string;
-        indicators: {
-            gdp_growth: number;
-            unemployment: number;
-            inflation: number;
-            purchasing_power: number;
-            deficit_pct_gdp: number;
-            debt_pct_gdp: number;
-            sovereign_spread: number;
-            trade_balance: number;
-            business_confidence: number;
-            consumer_confidence: number;
-            popularity: number;
-            institutional_trust: number;
-            social_tension: number;
-            security_index: number;
-            diplomatic_influence: number;
-            energy_independence: number;
-            inequality_index: number;
-            healthcare_quality: number;
-            education_index: number;
-            housing_affordability: number;
-        };
+        indicators: TurnIndicators;
+        regimes: RegimeKey[];
         narrative: string;
         events: { title: string; description: string; type: string }[];
     }[];
@@ -126,6 +77,11 @@ const props = defineProps<{
         text: string;
         status: 'pending' | 'processed';
         eventTitle: string | null;
+        outcome: MeasureOutcome | null;
+        outcomeSummary: string | null;
+        outcomeMonth: string | null;
+        preparation: PreparationLevel | null;
+        preparationReason: string | null;
     }[];
     pendingEvents: {
         id: string;
@@ -171,34 +127,6 @@ function effectiveMonthLabel(ann: SimulationAnnouncement): string | null {
         : t('simulator.measures.effectiveMonthSince', { month: formatMonth(ann.effectiveMonth) });
 }
 
-const INDICATORS_CONFIG: { key: keyof SimulationIndicators; goodDirection: 'up' | 'down'; format: (v: number) => string }[] = [
-    { key: 'popularity', goodDirection: 'up', format: (v) => `${v.toFixed(0)}%` },
-    { key: 'institutional_trust', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'diplomatic_influence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'gdp_growth', goodDirection: 'up', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)}%` },
-    { key: 'unemployment', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'inflation', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'purchasing_power', goodDirection: 'up', format: (v) => `${v.toFixed(1)}` },
-    { key: 'trade_balance', goodDirection: 'up', format: (v) => `${v > 0 ? '+' : ''}${v.toFixed(1)} Md€` },
-    { key: 'deficit_pct_gdp', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'debt_pct_gdp', goodDirection: 'down', format: (v) => `${v.toFixed(1)}%` },
-    { key: 'sovereign_spread', goodDirection: 'down', format: (v) => `${v.toFixed(0)} pb` },
-    { key: 'social_tension', goodDirection: 'down', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'security_index', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'business_confidence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'consumer_confidence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'energy_independence', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'inequality_index', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'healthcare_quality', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'education_index', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-    { key: 'housing_affordability', goodDirection: 'up', format: (v) => `${v.toFixed(0)}/100` },
-];
-
-function formatIndicator(conf: (typeof INDICATORS_CONFIG)[number], value: number | undefined): string {
-    if (value == null) return '—';
-    return conf.format(value);
-}
-
 const indicators = ref<SimulationIndicators>({ ...props.currentIndicators });
 const turns = ref<SimulationTurn[]>([...props.turns]);
 const announcements = ref<SimulationAnnouncement[]>([...props.announcements]);
@@ -206,24 +134,18 @@ const announcements = ref<SimulationAnnouncement[]>([...props.announcements]);
 const currentTurn = computed(() => turns.value.find((t) => t.month === props.simulation.currentMonth) ?? turns.value[turns.value.length - 1]);
 const currentAnnouncements = computed(() => announcements.value.filter((a) => a.announcedAtMonth === props.simulation.currentMonth));
 const activeTurn = computed(() => selectedTurn.value ?? currentTurn.value);
+// Mesures dont le sort s'est joué pendant le mois affiché.
+const verdictAnnouncements = computed(() => (activeTurn.value ? announcements.value.filter((a) => a.outcome && a.outcomeMonth === activeTurn.value!.month) : []));
 const turnAnnouncements = computed(() => (activeTurn.value ? announcements.value.filter((a) => a.announcedAtMonth === activeTurn.value!.month) : []));
 
-function indicatorDelta(key: keyof SimulationIndicators): number | null {
+// Mois affiché : un mois passé tel qu'il était (indicateurs absents à l'époque : « — ») ; le mois courant complété des valeurs initiales.
+const displayedIndicators = computed<TurnIndicators>(() => (selectedTurn.value ? selectedTurn.value.indicators : { ...indicators.value, ...currentTurn.value?.indicators }));
+const displayedRegimes = computed<RegimeKey[]>(() => (selectedTurn.value ?? currentTurn.value)?.regimes ?? DEFAULT_REGIMES);
+const previousIndicators = computed<TurnIndicators | null>(() => {
     const active = selectedTurn.value ?? turns.value[turns.value.length - 1];
-    if (!active) return null;
-    const idx = turns.value.findIndex((t) => t.id === active.id);
-    if (idx <= 0) return null;
-    const prev = turns.value[idx - 1];
-    const delta = active.indicators[key] - prev.indicators[key];
-    return isNaN(delta) ? null : delta;
-}
-
-function deltaColor(key: keyof SimulationIndicators, delta: number | null): string {
-    if (delta === null || Math.abs(delta) < 0.01) return 'text-muted-foreground';
-    const conf = INDICATORS_CONFIG.find((c) => c.key === key)!;
-    const positive = conf.goodDirection === 'up' ? delta > 0 : delta < 0;
-    return positive ? 'text-emerald-600' : 'text-red-500';
-}
+    const idx = active ? turns.value.findIndex((t) => t.id === active.id) : -1;
+    return idx > 0 ? turns.value[idx - 1].indicators : null;
+});
 
 const selectedTurn = ref<SimulationTurn | null>(null);
 const announcementText = ref('');
@@ -273,7 +195,19 @@ async function uploadFile(e: Event) {
         if (!res.ok) {
             uploadError.value = json.error ?? `Erreur ${res.status}`;
         } else {
-            announcements.value.push({ id: json.id, text: json.text, announcedAtMonth: json.announcedAtMonth, effectiveMonth: null, status: 'pending', eventTitle: null });
+            announcements.value.push({
+                id: json.id,
+                text: json.text,
+                announcedAtMonth: json.announcedAtMonth,
+                effectiveMonth: null,
+                status: 'pending',
+                eventTitle: null,
+                outcome: null,
+                outcomeSummary: null,
+                outcomeMonth: null,
+                preparation: null,
+                preparationReason: null,
+            });
         }
     } catch {
         uploadError.value = "Erreur réseau lors de l'upload";
@@ -295,7 +229,19 @@ async function announce() {
     if (error) {
         announceError.value = String((error.response as any)?.error ?? error.message ?? `Erreur ${error.status}`);
     } else {
-        announcements.value.push({ id: data.id, text: data.text, announcedAtMonth: data.announcedAtMonth, effectiveMonth: data.effectiveMonth ?? null, status: 'pending', eventTitle: null });
+        announcements.value.push({
+            id: data.id,
+            text: data.text,
+            announcedAtMonth: data.announcedAtMonth,
+            effectiveMonth: data.effectiveMonth ?? null,
+            status: 'pending',
+            eventTitle: null,
+            outcome: null,
+            outcomeSummary: null,
+            outcomeMonth: null,
+            preparation: null,
+            preparationReason: null,
+        });
         announcementText.value = '';
         announcementEffectiveMonth.value = null;
     }
@@ -454,16 +400,24 @@ async function nextMonth() {
             costEstimates.value.advanceMonth = data.credits.charged;
             toast(t('simulator.credits.charged', { amount: formatCredits(data.credits.charged) }));
         }
+        const previousRegimes = currentTurn.value?.regimes ?? DEFAULT_REGIMES;
+        if (data.regimes.join() !== previousRegimes.join()) {
+            const names = data.regimes.map((regime) => t(`simulator.regimes.${regime}.name`)).join(' + ');
+            toast.warning(t('simulator.regimeChanged', { regime: names }), { duration: 10000 });
+        }
         turns.value.push({
             id: data.currentTurnId ?? crypto.randomUUID(),
             month: data.month,
             indicators: data.indicators,
+            regimes: data.regimes,
             narrative: data.narrative,
             events: data.events,
         });
         indicators.value = { ...data.indicators };
         props.simulation.currentMonth = data.month;
-        announcements.value = announcements.value.map((a) => (a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= data.month) ? { ...a, status: 'processed' } : a));
+        // Sort des mesures examinées ce mois : les mesures retardées restent en attente, avec une nouvelle date d'effet.
+        const updated = new Map(data.announcements.map((a) => [a.id, a]));
+        announcements.value = announcements.value.map((a) => updated.get(a.id) ?? a);
         pendingEvents.value = data.pendingEvents ?? [];
         pendingEventResponses.value = {};
     }
@@ -490,6 +444,11 @@ async function respondEvent(eventId: string, skip: boolean) {
             text: response,
             status: 'pending',
             eventTitle,
+            outcome: null,
+            outcomeSummary: null,
+            outcomeMonth: null,
+            preparation: null,
+            preparationReason: null,
         });
     }
     pendingEvents.value = pendingEvents.value.filter((e) => e.id !== eventId);
@@ -533,7 +492,10 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
             <!-- Month header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-lg font-semibold">{{ formatMonth(selectedTurn ? selectedTurn.month : simulation.currentMonth) }}</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-lg font-semibold">{{ formatMonth(selectedTurn ? selectedTurn.month : simulation.currentMonth) }}</h2>
+                        <RegimeBadges :regimes="displayedRegimes" />
+                    </div>
                     <p v-if="simulation.context" class="text-xs text-muted-foreground mt-0.5">{{ simulation.context }}</p>
                 </div>
                 <Button v-if="selectedTurn" size="sm" variant="outline" @click="selectedTurn = null">
@@ -605,20 +567,14 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
             </div>
 
             <!-- Indicators grid -->
-            <div class="grid grid-cols-5 gap-3">
-                <div v-for="conf in INDICATORS_CONFIG" :key="conf.key" class="rounded-lg border bg-card p-3 space-y-1">
-                    <p class="text-xs text-muted-foreground font-medium">{{ $t(`simulator.indicators.${conf.key}`) }}</p>
-                    <p class="text-xl font-bold tabular-nums">
-                        {{ formatIndicator(conf, (selectedTurn ?? currentTurn)?.indicators[conf.key] ?? indicators[conf.key]) }}
-                    </p>
-                    <div class="flex items-center gap-1 text-xs">
-                        <template v-if="indicatorDelta(conf.key) !== null">
-                            <TrendingUp v-if="(indicatorDelta(conf.key) ?? 0) > 0.005" class="size-3" :class="deltaColor(conf.key, indicatorDelta(conf.key))" />
-                            <TrendingDown v-else-if="(indicatorDelta(conf.key) ?? 0) < -0.005" class="size-3" :class="deltaColor(conf.key, indicatorDelta(conf.key))" />
-                            <Minus v-else class="size-3 text-muted-foreground" />
-                            <span :class="deltaColor(conf.key, indicatorDelta(conf.key))">{{ (indicatorDelta(conf.key) ?? 0) > 0 ? '+' : '' }}{{ (indicatorDelta(conf.key) ?? 0).toFixed(1) }}</span>
-                        </template>
-                    </div>
+            <IndicatorGrid :values="displayedIndicators" :previous="previousIndicators" :visible-keys="props.visibleIndicators" :regimes="displayedRegimes" />
+
+            <!-- Sort des mesures examinées ce mois -->
+            <div v-if="verdictAnnouncements.length" class="rounded-lg border bg-card p-4 space-y-3">
+                <h3 class="text-sm font-medium">{{ $t('simulator.measureOutcomes.title') }}</h3>
+                <div v-for="ann in verdictAnnouncements" :key="ann.id" class="space-y-1.5 border-t pt-3 first:border-t-0 first:pt-0">
+                    <p class="text-sm leading-relaxed line-clamp-2" :title="ann.text">{{ ann.text }}</p>
+                    <MeasureOutcomeBadge :outcome="ann.outcome!" :summary="ann.outcomeSummary" :preparation="ann.preparation" :preparation-reason="ann.preparationReason" />
                 </div>
             </div>
 
@@ -657,6 +613,14 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
                         </p>
                         <p v-if="effectiveMonthLabel(ann)" class="text-xs text-muted-foreground font-medium mb-1">{{ effectiveMonthLabel(ann) }}</p>
                         <p class="text-sm leading-relaxed">{{ ann.text }}</p>
+                        <MeasureOutcomeBadge
+                            v-if="ann.outcome"
+                            :outcome="ann.outcome"
+                            :summary="ann.outcomeSummary"
+                            :preparation="ann.preparation"
+                            :preparation-reason="ann.preparationReason"
+                            class="mt-2"
+                        />
                     </div>
                 </div>
             </div>

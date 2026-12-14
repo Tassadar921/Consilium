@@ -51,6 +51,11 @@ export default class UserRepository extends BaseRepository<typeof User> {
         return user;
     }
 
+    /** Indicateurs affichés en haut de la simulation ; null rétablit la sélection par défaut. */
+    public async updateVisibleIndicators(userId: string, keys: string[] | null): Promise<void> {
+        await User.query().where('id', userId).update({ visible_indicators: keys });
+    }
+
     public async findByEmailInsensitive(email: string): Promise<User | null> {
         return User.query().whereRaw('LOWER(email) = ?', [email.trim().toLowerCase()]).first();
     }

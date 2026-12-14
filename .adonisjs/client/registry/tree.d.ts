@@ -6,6 +6,7 @@ export interface ApiDefinition {
   simulator: {
     index: typeof routes['simulator.index']
     store: typeof routes['simulator.store']
+    visibleIndicators: typeof routes['simulator.visibleIndicators']
     show: typeof routes['simulator.show']
     announce: typeof routes['simulator.announce']
     uploadAnnouncement: typeof routes['simulator.uploadAnnouncement']

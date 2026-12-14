@@ -199,7 +199,24 @@ export class SignupBonusClaimSchema extends BaseModel {
 }
 
 export class SimulationAnnouncementSchema extends BaseModel {
-    static $columns = ['aiContext', 'announcedAtMonth', 'createdAt', 'effectiveMonth', 'id', 'immediateReaction', 'reactionIndicators', 'simulationId', 'status', 'text', 'updatedAt'] as const;
+    static $columns = [
+        'aiContext',
+        'announcedAtMonth',
+        'createdAt',
+        'effectiveMonth',
+        'id',
+        'immediateReaction',
+        'outcome',
+        'outcomeMonth',
+        'outcomeSummary',
+        'preparation',
+        'preparationReason',
+        'reactionIndicators',
+        'simulationId',
+        'status',
+        'text',
+        'updatedAt',
+    ] as const;
     $columns = SimulationAnnouncementSchema.$columns;
     @column()
     declare aiContext: any | null;
@@ -214,6 +231,16 @@ export class SimulationAnnouncementSchema extends BaseModel {
     @column()
     declare immediateReaction: string | null;
     @column()
+    declare outcome: string | null;
+    @column()
+    declare outcomeMonth: string | null;
+    @column()
+    declare outcomeSummary: string | null;
+    @column()
+    declare preparation: string | null;
+    @column()
+    declare preparationReason: string | null;
+    @column()
     declare reactionIndicators: any | null;
     @column()
     declare simulationId: string;
@@ -226,7 +253,7 @@ export class SimulationAnnouncementSchema extends BaseModel {
 }
 
 export class SimulationTurnSchema extends BaseModel {
-    static $columns = ['aiContext', 'createdAt', 'events', 'id', 'indicators', 'month', 'narrative', 'pendingEvents', 'simulationId', 'updatedAt'] as const;
+    static $columns = ['aiContext', 'createdAt', 'events', 'id', 'indicators', 'month', 'narrative', 'pendingEvents', 'regimes', 'simulationId', 'updatedAt'] as const;
     $columns = SimulationTurnSchema.$columns;
     @column()
     declare aiContext: any | null;
@@ -244,6 +271,8 @@ export class SimulationTurnSchema extends BaseModel {
     declare narrative: string;
     @column()
     declare pendingEvents: any;
+    @column()
+    declare regimes: any;
     @column()
     declare simulationId: string;
     @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -308,7 +337,21 @@ export class UserTokenSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-    static $columns = ['acceptedTermsAt', 'createdAt', 'creditBalance', 'deletionWarningSentAt', 'email', 'enabled', 'id', 'lastLoginAt', 'password', 'role', 'updatedAt', 'username'] as const;
+    static $columns = [
+        'acceptedTermsAt',
+        'createdAt',
+        'creditBalance',
+        'deletionWarningSentAt',
+        'email',
+        'enabled',
+        'id',
+        'lastLoginAt',
+        'password',
+        'role',
+        'updatedAt',
+        'username',
+        'visibleIndicators',
+    ] as const;
     $columns = UserSchema.$columns;
     @column.dateTime()
     declare acceptedTermsAt: DateTime | null;
@@ -334,4 +377,6 @@ export class UserSchema extends BaseModel {
     declare updatedAt: DateTime | null;
     @column()
     declare username: string;
+    @column()
+    declare visibleIndicators: any | null;
 }

@@ -2,6 +2,7 @@ import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm';
 import { DateTime } from 'luxon';
 import type { BelongsTo } from '@adonisjs/lucid/types/relations';
 import Simulation from '#models/simulation';
+import type { MeasureOutcome, PreparationLevel } from '#types/measure_outcomes';
 
 export type ReactionIndicators = {
     popularity_delta: number;
@@ -43,6 +44,23 @@ export default class SimulationAnnouncement extends BaseModel {
 
     @column()
     declare status: 'pending' | 'processed';
+
+    /** Verdict du moteur sur sa mise en œuvre ; null tant qu'elle n'a pas été examinée (ou pour les mesures d'avant ce mécanisme). */
+    @column()
+    declare outcome: MeasureOutcome | null;
+
+    @column()
+    declare outcomeSummary: string | null;
+
+    @column()
+    declare outcomeMonth: string | null;
+
+    /** Préparation évaluée par le moteur au moment du verdict. */
+    @column()
+    declare preparation: PreparationLevel | null;
+
+    @column()
+    declare preparationReason: string | null;
 
     @column({
         prepare: (v) => JSON.stringify(v),

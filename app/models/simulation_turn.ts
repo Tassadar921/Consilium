@@ -3,28 +3,9 @@ import { DateTime } from 'luxon';
 import type { BelongsTo } from '@adonisjs/lucid/types/relations';
 import Simulation from '#models/simulation';
 
-export type SimulationIndicators = {
-    gdp_growth: number;
-    unemployment: number;
-    inflation: number;
-    purchasing_power: number;
-    deficit_pct_gdp: number;
-    debt_pct_gdp: number;
-    sovereign_spread: number;
-    trade_balance: number;
-    business_confidence: number;
-    consumer_confidence: number;
-    popularity: number;
-    institutional_trust: number;
-    social_tension: number;
-    security_index: number;
-    diplomatic_influence: number;
-    energy_independence: number;
-    inequality_index: number;
-    healthcare_quality: number;
-    education_index: number;
-    housing_affordability: number;
-};
+import type { SimulationIndicators } from '#types/simulation_indicators';
+import type { RegimeKey } from '#types/simulation_regimes';
+export type { SimulationIndicators };
 
 export type PendingEvent = {
     id: string;
@@ -57,6 +38,10 @@ export default class SimulationTurn extends BaseModel {
         consume: (v) => (typeof v === 'string' ? JSON.parse(v) : v),
     })
     declare indicators: SimulationIndicators;
+
+    /** 1 à 3 régimes combinés, le dominant en premier. */
+    @column()
+    declare regimes: RegimeKey[];
 
     @column()
     declare narrative: string;

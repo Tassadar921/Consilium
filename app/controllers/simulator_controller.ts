@@ -3,13 +3,17 @@ import SimulationRepository from '#repositories/simulation_repository';
 import SimulationTurnRepository from '#repositories/simulation_turn_repository';
 import SimulationAnnouncementRepository from '#repositories/simulation_announcement_repository';
 import SimulatorService, { ClaudeResponseError } from '#services/simulator_service';
+import type SimulationAnnouncement from '#models/simulation_announcement';
 import CreditService from '#services/credit_service';
 import AiUsageLogRepository from '#repositories/ai_usage_log_repository';
 import creditsConfig from '#config/credits';
 import AiActionEnum from '#types/enum/ai_action_enum';
 import logger from '@adonisjs/core/services/logger';
 import { extractDocumentText } from '#services/document_extractor_service';
-import { announceValidator, createSimulationValidator, respondEventValidator } from '#validators/simulator';
+import { announceValidator, createSimulationValidator, respondEventValidator, visibleIndicatorsValidator } from '#validators/simulator';
+import UserRepository from '#repositories/user_repository';
+import { DEFAULT_REGIMES } from '#types/simulation_regimes';
+import { DEFAULT_VISIBLE_INDICATORS, INDICATOR_KEYS, type IndicatorKey } from '#types/simulation_indicators';
 
 export default class SimulatorController {
     constructor(
@@ -18,14 +22,46 @@ export default class SimulatorController {
         private readonly announcementRepository: SimulationAnnouncementRepository = new SimulationAnnouncementRepository(),
         private readonly simulatorService: SimulatorService = new SimulatorService(),
         private readonly creditService: CreditService = new CreditService(),
-        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository()
+        private readonly usageLogRepository: AiUsageLogRepository = new AiUsageLogRepository(),
+        private readonly userRepository: UserRepository = new UserRepository()
     ) {}
+
+    /** Choix des indicateurs affichés, propre à chaque joueur et commun à toutes ses parties. */
+    public async updateVisibleIndicators({ request, auth, response }: HttpContext) {
+        const { keys } = await request.validateUsing(visibleIndicatorsValidator);
+        await this.userRepository.updateVisibleIndicators(auth.user!.id, keys ?? null);
+        return response.ok({ visibleIndicators: this.visibleIndicatorsOf(keys ?? null) });
+    }
+
+    private visibleIndicatorsOf(stored: string[] | null): IndicatorKey[] {
+        if (!stored) return DEFAULT_VISIBLE_INDICATORS;
+        // Ordre de référence ; ignore un indicateur supprimé depuis l'enregistrement du choix.
+        return INDICATOR_KEYS.filter((key) => stored.includes(key));
+    }
+
+    private serializeAnnouncement(a: SimulationAnnouncement) {
+        return {
+            id: a.id,
+            announcedAtMonth: a.announcedAtMonth,
+            effectiveMonth: a.effectiveMonth,
+            text: a.text,
+            status: a.status,
+            eventTitle: (a.aiContext?.eventTitle as string | undefined) ?? null,
+            outcome: a.outcome,
+            outcomeSummary: a.outcomeSummary,
+            outcomeMonth: a.outcomeMonth,
+            preparation: a.preparation,
+            preparationReason: a.preparationReason,
+        };
+    }
 
     public async index({ inertia, auth }: HttpContext) {
         const simulations = await this.simulationRepository.findByUser(auth.user!.id);
+        const regimes = await this.turnRepository.currentRegimesBySimulation(simulations.map((s) => s.id));
 
         return inertia.render('simulation/index', {
             simulations: simulations.map((s) => ({
+                regimes: regimes.get(s.id) ?? DEFAULT_REGIMES,
                 id: s.id,
                 name: s.name,
                 status: s.status,
@@ -37,7 +73,7 @@ export default class SimulatorController {
     }
 
     public async store({ request, response, auth }: HttpContext) {
-        const { name, startMonth, context } = await request.validateUsing(createSimulationValidator);
+        const { name, startMonth } = await request.validateUsing(createSimulationValidator);
 
         const simulation = await this.simulationRepository.create({
             userId: auth.user!.id,
@@ -45,7 +81,8 @@ export default class SimulatorController {
             status: 'active',
             startMonth,
             currentMonth: startMonth,
-            context: context ?? null,
+            // Pas de contexte de départ : toute partie part de la France actuelle (seules d'anciennes parties en ont un).
+            context: null,
         });
 
         const initialIndicators = this.simulatorService.getInitialIndicators();
@@ -54,6 +91,8 @@ export default class SimulatorController {
             simulationId: simulation.id,
             month: startMonth,
             indicators: initialIndicators,
+            // Toute partie part de la France actuelle : le régime ne change qu'en cours de jeu.
+            regimes: DEFAULT_REGIMES,
             narrative: 'Début de la simulation. La France repart sur les bases actuelles.',
             events: [],
             aiContext: null,
@@ -62,7 +101,7 @@ export default class SimulatorController {
         return response.redirect().toRoute('simulator.show', { id: simulation.id });
     }
 
-    public async show({ inertia, simulation }: HttpContext) {
+    public async show({ inertia, simulation, auth }: HttpContext) {
         const [turns, announcements, advanceMonthEstimate, advisorEstimate] = await Promise.all([
             this.turnRepository.findBySimulation(simulation.id),
             this.announcementRepository.findBySimulation(simulation.id),
@@ -85,22 +124,18 @@ export default class SimulatorController {
                 currentMonth: simulation.currentMonth,
                 context: simulation.context,
             },
-            currentIndicators: currentTurn?.indicators ?? this.simulatorService.getInitialIndicators(),
+            // Complétés par les valeurs initiales : un indicateur ajouté depuis le dernier tour part de là au tour suivant.
+            currentIndicators: this.simulatorService.withAllIndicators(currentTurn?.indicators),
+            visibleIndicators: this.visibleIndicatorsOf(auth.user!.visibleIndicators),
             turns: turns.map((t) => ({
                 id: t.id,
                 month: t.month,
                 indicators: t.indicators,
+                regimes: t.regimes,
                 narrative: t.narrative,
                 events: t.events,
             })),
-            announcements: announcements.map((a) => ({
-                id: a.id,
-                announcedAtMonth: a.announcedAtMonth,
-                effectiveMonth: a.effectiveMonth,
-                text: a.text,
-                status: a.status,
-                eventTitle: (a.aiContext?.eventTitle as string | undefined) ?? null,
-            })),
+            announcements: announcements.map((a) => this.serializeAnnouncement(a)),
             pendingEvents: currentTurn?.pendingEvents ?? [],
             currentTurnId: currentTurn?.id ?? null,
         });
@@ -214,22 +249,30 @@ export default class SimulatorController {
                 simulationId: simulation.id,
                 month: nextMonth,
                 indicators: result.indicators,
+                regimes: result.regimes,
                 narrative: result.narrative,
                 events: result.events,
                 aiContext: result.aiContext,
                 pendingEvents: result.pendingEvents,
             });
 
-            const dueAnnouncements = allAnnouncements.filter((a) => a.status === 'pending' && (!a.effectiveMonth || a.effectiveMonth <= nextMonth));
+            // Verdict de chaque mesure due : une mesure retardée reste en attente un mois de plus, les autres sont traitées (une mesure bloquée ne s'applique jamais).
+            const verdicts = new Map(result.measureVerdicts.map((verdict) => [verdict.announcementId, verdict]));
+            const dueAnnouncements = allAnnouncements.filter((a) => verdicts.has(a.id));
+            for (const announcement of dueAnnouncements) {
+                const verdict = verdicts.get(announcement.id)!;
+                announcement.outcome = verdict.outcome;
+                announcement.outcomeSummary = verdict.summary;
+                announcement.outcomeMonth = nextMonth;
+                announcement.preparation = verdict.preparation;
+                announcement.preparationReason = verdict.preparationReason;
+                if (verdict.clamped) logger.info({ simulationId: simulation.id, announcementId: announcement.id, verdict }, 'Measure verdict capped by its preparation');
+                if (verdict.outcome === 'delayed') announcement.effectiveMonth = SimulatorService.incrementMonth(nextMonth);
+                else announcement.status = 'processed';
+            }
 
             simulation.currentMonth = nextMonth;
-            await Promise.all([
-                simulation.save(),
-                ...dueAnnouncements.map((a) => {
-                    a.status = 'processed';
-                    return a.save();
-                }),
-            ]);
+            await Promise.all([simulation.save(), ...dueAnnouncements.map((a) => a.save())]);
 
             // Débit seulement une fois le tour enregistré : le joueur ne paie que ce qu'il a obtenu.
             const credits = await this.creditService.recordUsage({
@@ -244,10 +287,12 @@ export default class SimulatorController {
             return response.json({
                 month: newTurn.month,
                 indicators: newTurn.indicators,
+                regimes: newTurn.regimes,
                 narrative: newTurn.narrative,
                 events: newTurn.events,
                 pendingEvents: newTurn.pendingEvents,
                 currentTurnId: newTurn.id,
+                announcements: dueAnnouncements.map((a) => this.serializeAnnouncement(a)),
                 credits: { charged: credits.charged, balance: credits.balance ?? user.creditBalance },
             });
         } finally {

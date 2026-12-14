@@ -7,6 +7,7 @@ export type ScannedRoutes = {
     'home': { paramsTuple?: []; params?: {} }
     'simulator.index': { paramsTuple?: []; params?: {} }
     'simulator.store': { paramsTuple?: []; params?: {} }
+    'simulator.visibleIndicators': { paramsTuple?: []; params?: {} }
     'simulator.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'simulator.announce': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'simulator.uploadAnnouncement': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -104,6 +105,11 @@ export type ScannedRoutes = {
     'stripe.webhook': { paramsTuple?: []; params?: {} }
     'terms.accept': { paramsTuple?: []; params?: {} }
   }
+  PUT: {
+    'simulator.visibleIndicators': { paramsTuple?: []; params?: {} }
+    'profile.update': { paramsTuple?: []; params?: {} }
+    'admin.users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
   PATCH: {
     'simulator.updateAnnouncement': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'announcementId': ParamValue} }
   }
@@ -112,10 +118,6 @@ export type ScannedRoutes = {
     'simulator.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.destroy': { paramsTuple?: []; params?: {} }
     'auth.logout': { paramsTuple?: []; params?: {} }
-  }
-  PUT: {
-    'profile.update': { paramsTuple?: []; params?: {} }
-    'admin.users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {
