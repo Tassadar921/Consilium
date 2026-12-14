@@ -374,7 +374,8 @@
             "healthcare_quality": "Qualité santé",
             "education_index": "Éducation",
             "housing_affordability": "Accès au logement",
-            "parliament_support": "Soutien parlementaire",
+            "power_base_support": "Soutien de la base du pouvoir",
+            "civil_liberties": "Libertés publiques",
             "business_failures": "Défaillances d'entreprises",
             "interest_rate_10y": "Taux d'emprunt à 10 ans",
             "public_spending_pct_gdp": "Dépenses publiques / PIB",
@@ -458,7 +459,30 @@
             "hideAll": "Tout masquer",
             "close": "Terminé",
             "saveError": "Votre choix d'indicateurs n'a pas pu être enregistré."
-        }
+        },
+        "regimes": {
+            "representative_democracy": {
+                "name": "Démocratie représentative",
+                "powerBase": "Soutien parlementaire",
+                "description": "Le pouvoir vient des élections et d'une majorité à l'Assemblée nationale."
+            },
+            "direct_democracy": {
+                "name": "Démocratie directe",
+                "powerBase": "Adhésion aux votes",
+                "description": "Les citoyens tranchent les grandes décisions par référendum."
+            },
+            "dictatorship": {
+                "name": "Dictature",
+                "powerBase": "Loyauté de l'armée",
+                "description": "Le dirigeant gouverne par décret et tient par la loyauté de l'armée et des élites."
+            },
+            "theocracy": {
+                "name": "Théocratie",
+                "powerBase": "Soutien du clergé",
+                "description": "Les lois doivent être conformes à la doctrine religieuse, sous le contrôle du clergé."
+            }
+        },
+        "regimeChanged": "Changement de régime : {regime}."
     },
     "credits": {
         "title": "Recharger mes crédits",

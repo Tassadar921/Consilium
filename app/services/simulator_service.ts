@@ -3,12 +3,14 @@ import Anthropic from '@anthropic-ai/sdk';
 import env from '#start/env';
 import type { SimulationIndicators, SimulationEvent, PendingEvent } from '#models/simulation_turn';
 import { INDICATOR_DEFINITIONS, initialIndicators } from '#types/simulation_indicators';
+import { DEFAULT_REGIME, REGIME_DEFINITIONS, REGIME_KEYS, isRegimeKey, type RegimeKey } from '#types/simulation_regimes';
 import type Simulation from '#models/simulation';
 import type SimulationTurn from '#models/simulation_turn';
 import type SimulationAnnouncement from '#models/simulation_announcement';
 
 export type AdvanceMonthResult = {
     indicators: SimulationIndicators;
+    regime: RegimeKey;
     narrative: string;
     events: SimulationEvent[];
     aiContext: Record<string, unknown>;
@@ -74,6 +76,7 @@ export default class SimulatorService {
 
     async advanceMonth(simulation: Simulation, currentTurn: SimulationTurn, nextMonth: string, allTurns: SimulationTurn[], allAnnouncements: SimulationAnnouncement[]): Promise<AdvanceMonthResult> {
         const systemPrompt = this.buildSystemPrompt(simulation);
+        const currentRegime = this.regimeOf(currentTurn);
         const indicatorsDescription = this.formatIndicators(this.withAllIndicators(currentTurn.indicators));
 
         const pending = allAnnouncements.filter((a) => a.status === 'pending');
@@ -135,6 +138,7 @@ export default class SimulatorService {
         const userPrompt = `Nous sommes maintenant en ${this.formatMonth(nextMonth)}.
 
 État de la France à fin ${this.formatMonth(currentTurn.month)} :
+Régime politique : ${REGIME_DEFINITIONS[currentRegime].name} (${currentRegime}). ${REGIME_DEFINITIONS[currentRegime].legitimacy}
 ${indicatorsDescription}
 ${processedText}
 ${activeAnnouncementsText}
@@ -150,6 +154,7 @@ Simule l'évolution de la France pour le mois de ${this.formatMonth(nextMonth)}.
 
 Réponds UNIQUEMENT avec un objet JSON valide, sans markdown, sans texte avant ou après :
 {
+  "regime": "<régime en vigueur à la fin du mois, l'un de : ${REGIME_KEYS.join(', ')} ; le même qu'aujourd'hui (${currentRegime}) sauf changement de régime>",
   "indicators": {
 ${INDICATOR_DEFINITIONS.map((definition) => `    "${definition.key}": <nombre>`).join(',\n')}
   },
@@ -173,6 +178,7 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
             currentMonth: currentTurn.month,
             nextMonth,
             indicators: this.withAllIndicators(currentTurn.indicators),
+            regime: currentRegime,
             pendingCount: pending.length,
             processedCount: processed.length,
         };
@@ -198,6 +204,8 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
 
         return {
             indicators: this.sanitizeIndicators(parsed.indicators, this.withAllIndicators(currentTurn.indicators)),
+            // Valeur inconnue : le régime ne change pas.
+            regime: isRegimeKey(parsed.regime) ? parsed.regime : currentRegime,
             narrative: parsed.narrative,
             events: parsed.events ?? [],
             aiContext,
@@ -219,15 +227,18 @@ Le tableau pendingEvents est vide la plupart du temps (0 élément). Il contient
 
     private buildAdvisorSystemPrompt(simulation: Simulation, turns: SimulationTurn[], announcements: SimulationAnnouncement[]): string {
         const context = simulation.context ? `\nContexte de la simulation : ${simulation.context}` : '';
+        const currentRegime = turns.length ? this.regimeOf(turns[turns.length - 1]) : DEFAULT_REGIME;
 
         const pendingMeasures = announcements.filter((a) => a.status === 'pending');
         const pendingText = pendingMeasures.length ? `\n\n## Mesures en attente d'application (mois en cours)\n${pendingMeasures.map((a) => `- ${a.text.substring(0, 1000).trim()}`).join('\n')}` : '';
 
         const turnsText = turns
-            .map((t) => {
+            .map((t, index) => {
+                const regime = this.regimeOf(t);
+                const regimeChange = index > 0 && regime !== this.regimeOf(turns[index - 1]) ? `\nChangement de régime : ${REGIME_DEFINITIONS[regime].name}` : '';
                 const monthAnnouncements = announcements.filter((a) => a.announcedAtMonth === t.month);
                 const announcementsText = monthAnnouncements.length ? `\nMesures annoncées :\n${monthAnnouncements.map((a) => `  • ${a.text.substring(0, 600).trim()}`).join('\n')}` : '';
-                return `### ${this.formatMonth(t.month)}\nIndicateurs : ${this.formatIndicatorsShort(t.indicators)}\nChronique : ${t.narrative}${announcementsText}`;
+                return `### ${this.formatMonth(t.month)}${regimeChange}\nIndicateurs : ${this.formatIndicatorsShort(t.indicators)}\nChronique : ${t.narrative}${announcementsText}`;
             })
             .join('\n\n');
 
@@ -247,7 +258,9 @@ Contrainte impérative : tes réponses doivent tenir en 2 000 tokens maximum. So
 ---
 Simulation : "${simulation.name}"
 Démarrée en : ${this.formatMonth(simulation.startMonth)}
-Mois actuel : ${this.formatMonth(simulation.currentMonth)}${context}${pendingText}
+Mois actuel : ${this.formatMonth(simulation.currentMonth)}
+Régime politique actuel : ${REGIME_DEFINITIONS[currentRegime].name}. ${REGIME_DEFINITIONS[currentRegime].legitimacy}
+Indicateur « soutien de la base du pouvoir » dans ce régime : ${REGIME_DEFINITIONS[currentRegime].powerBase}.${context}${pendingText}
 
 ---
 ## Historique complet
@@ -265,7 +278,7 @@ ${turnsText || "La simulation vient de démarrer, aucun mois simulé pour l'inst
             `Spread ${indicators.sovereign_spread.toFixed(0)}pb`,
             `Popularité ${indicators.popularity.toFixed(0)}%`,
             // Absent des tours joués avant l'ajout de cet indicateur.
-            indicators.parliament_support === undefined ? null : `Soutien parlementaire ${indicators.parliament_support.toFixed(0)}%`,
+            indicators.power_base_support === undefined ? null : `Soutien de la base du pouvoir ${indicators.power_base_support.toFixed(0)}%`,
             `Tension ${indicators.social_tension.toFixed(0)}/100`,
         ]
             .filter(Boolean)
@@ -294,11 +307,23 @@ Diversité de la conjoncture internationale : assure-toi qu'une part régulière
 Événements nécessitant une réponse du joueur (pendingEvents) :
 Environ 1 mois sur 3, si un événement significatif (imprévu ou découlant du contexte) justifie une décision gouvernementale directe, ajoute un élément au tableau "pendingEvents". Un événement de ce type représente un défi ou une opportunité qui appelle une réponse concrète du chef du gouvernement. Il peut ou non coïncider avec un événement déjà dans la liste "events". Le champ "advisorBrief" doit être une recommandation directe du Conseiller d'État en 1-2 phrases maximum : ce qu'il suggère de faire et pourquoi, de façon dense et professionnelle. Les mois sans situation particulière retournent un tableau vide. Il est possible, rarement, d'avoir deux pendingEvents indépendants le même mois si le contexte le justifie clairement (deux crises distinctes qui se chevauchent) — ce doit rester l'exception.
 
+Régime politique :
+La France n'est pas figée dans ses institutions actuelles : le régime fait partie de l'état de la simulation et peut changer. Régimes possibles :
+${REGIME_KEYS.map((key) => `- ${key} (${REGIME_DEFINITIONS[key].name}) : ${REGIME_DEFINITIONS[key].legitimacy} L'indicateur power_base_support y mesure la ${REGIME_DEFINITIONS[key].powerBase}.`).join('\n')}
+Règles :
+- Les mécanismes que tu simules respectent le régime en cours : pas de motion de censure ni d'élection libre en dictature, pas de passage en force contre le Parlement en démocratie représentative sans conséquences, référendums en démocratie directe, etc.
+- Un changement de régime est rare et doit être crédible : coup d'État, révolution, réforme constitutionnelle adoptée, référendum, ou décision du dirigeant (dissoudre durablement le Parlement, suspendre la Constitution, gouverner par décret…) qui trouve ou non les soutiens nécessaires. Une tentative peut échouer et coûter cher.
+- Quand le régime change, la narration du mois le raconte, un événement le signale, et les indicateurs en tiennent compte : power_base_support change de sens et repart d'une valeur cohérente avec le nouveau régime, civil_liberties évolue en conséquence.
+
 Les indicateurs à suivre :
 ${INDICATOR_DEFINITIONS.map((definition) => `- ${definition.key} : ${definition.description}`).join('\n')}
 
 Simulation : "${simulation.name}"
 Démarrée en : ${this.formatMonth(simulation.startMonth)}${context}`;
+    }
+
+    private regimeOf(turn: SimulationTurn): RegimeKey {
+        return isRegimeKey(turn.regime) ? turn.regime : DEFAULT_REGIME;
     }
 
     private formatIndicators(indicators: SimulationIndicators): string {

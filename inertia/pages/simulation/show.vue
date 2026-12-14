@@ -8,10 +8,11 @@ import { Button } from '~/components/ui/button';
 import { Link } from '@adonisjs/inertia/vue';
 import { Textarea } from '~/components/ui/textarea';
 import MonthPicker from '~/components/month-picker.vue';
-import { Send, ChevronRight, AlertCircle, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
+import { Send, ChevronRight, AlertCircle, Landmark, Loader2, Pencil, Trash2, Check, X, FileText, Bot, ChevronDown, Coins } from '@lucide/vue';
 import { marked } from 'marked';
 import IndicatorGrid from '~/components/simulation/indicator-grid.vue';
 import type { IndicatorKey, SimulationIndicators } from '#types/simulation_indicators';
+import { DEFAULT_REGIME, type RegimeKey } from '#types/simulation_regimes';
 import { toast } from 'vue-sonner';
 
 type TurnIndicators = Partial<SimulationIndicators>;
@@ -20,6 +21,7 @@ interface SimulationTurn {
     id: string;
     month: string;
     indicators: TurnIndicators;
+    regime: RegimeKey;
     narrative: string;
     events: { title: string; description: string; type: string }[];
 }
@@ -56,6 +58,7 @@ const props = defineProps<{
         id: string;
         month: string;
         indicators: TurnIndicators;
+        regime: RegimeKey;
         narrative: string;
         events: { title: string; description: string; type: string }[];
     }[];
@@ -122,6 +125,7 @@ const turnAnnouncements = computed(() => (activeTurn.value ? announcements.value
 
 // Mois affiché : un mois passé tel qu'il était (indicateurs absents à l'époque : « — ») ; le mois courant complété des valeurs initiales.
 const displayedIndicators = computed<TurnIndicators>(() => (selectedTurn.value ? selectedTurn.value.indicators : { ...indicators.value, ...currentTurn.value?.indicators }));
+const displayedRegime = computed<RegimeKey>(() => (selectedTurn.value ?? currentTurn.value)?.regime ?? DEFAULT_REGIME);
 const previousIndicators = computed<TurnIndicators | null>(() => {
     const active = selectedTurn.value ?? turns.value[turns.value.length - 1];
     const idx = active ? turns.value.findIndex((t) => t.id === active.id) : -1;
@@ -357,10 +361,15 @@ async function nextMonth() {
             costEstimates.value.advanceMonth = data.credits.charged;
             toast(t('simulator.credits.charged', { amount: formatCredits(data.credits.charged) }));
         }
+        const previousRegime = currentTurn.value?.regime ?? DEFAULT_REGIME;
+        if (data.regime !== previousRegime) {
+            toast.warning(t('simulator.regimeChanged', { regime: t(`simulator.regimes.${data.regime}.name`) }), { duration: 10000 });
+        }
         turns.value.push({
             id: data.currentTurnId ?? crypto.randomUUID(),
             month: data.month,
             indicators: data.indicators,
+            regime: data.regime,
             narrative: data.narrative,
             events: data.events,
         });
@@ -436,7 +445,13 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
             <!-- Month header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h2 class="text-lg font-semibold">{{ formatMonth(selectedTurn ? selectedTurn.month : simulation.currentMonth) }}</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-lg font-semibold">{{ formatMonth(selectedTurn ? selectedTurn.month : simulation.currentMonth) }}</h2>
+                        <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs text-muted-foreground" :title="$t(`simulator.regimes.${displayedRegime}.description`)">
+                            <Landmark class="size-3" aria-hidden="true" />
+                            {{ $t(`simulator.regimes.${displayedRegime}.name`) }}
+                        </span>
+                    </div>
                     <p v-if="simulation.context" class="text-xs text-muted-foreground mt-0.5">{{ simulation.context }}</p>
                 </div>
                 <Button v-if="selectedTurn" size="sm" variant="outline" @click="selectedTurn = null">
@@ -508,7 +523,7 @@ const EVENT_TYPE_COLORS: Record<string, string> = {
             </div>
 
             <!-- Indicators grid -->
-            <IndicatorGrid :values="displayedIndicators" :previous="previousIndicators" :visible-keys="props.visibleIndicators" />
+            <IndicatorGrid :values="displayedIndicators" :previous="previousIndicators" :visible-keys="props.visibleIndicators" :regime="displayedRegime" />
 
             <!-- Narrative -->
             <div v-if="(selectedTurn ?? currentTurn)?.narrative" class="rounded-lg border bg-card p-4 space-y-3">

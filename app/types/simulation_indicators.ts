@@ -25,20 +25,32 @@ export type IndicatorDefinition = {
     description: string;
     /** Affiché par défaut au-dessus de la chronique. */
     shownByDefault: boolean;
+    /** Libellé et sens propres au régime en cours (voir simulation_regimes.ts). */
+    regimeDependent?: boolean;
 };
 
 export const INDICATOR_DEFINITIONS = [
     // Politique
     { key: 'popularity', category: 'politics', direction: 'up', format: 'percentInt', initial: 38, shownByDefault: true, description: 'Popularité présidentielle en % (0-100)' },
     {
-        key: 'parliament_support',
+        key: 'power_base_support',
         category: 'politics',
         direction: 'up',
         format: 'percentInt',
         initial: 38,
         shownByDefault: true,
+        regimeDependent: true,
         description:
-            "Soutien parlementaire : part des députés de l'Assemblée nationale qui soutiennent le gouvernement, en % (0-100). Sous 50 %, le gouvernement est minoritaire : chaque texte se négocie et une motion de censure peut le renverser.",
+            'Soutien de la base du pouvoir en % (0-100). Son sens dépend du régime en cours (voir « Régime politique ») ; en démocratie représentative, sous 50 %, le gouvernement est minoritaire : chaque texte se négocie et une motion de censure peut le renverser.',
+    },
+    {
+        key: 'civil_liberties',
+        category: 'politics',
+        direction: 'up',
+        format: 'score',
+        initial: 80,
+        shownByDefault: false,
+        description: "Libertés publiques, 0-100 (liberté d'expression, de la presse et de réunion, indépendance de la justice, droits de l'opposition)",
     },
     {
         key: 'institutional_trust',

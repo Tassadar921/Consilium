@@ -226,7 +226,7 @@ export class SimulationAnnouncementSchema extends BaseModel {
 }
 
 export class SimulationTurnSchema extends BaseModel {
-    static $columns = ['aiContext', 'createdAt', 'events', 'id', 'indicators', 'month', 'narrative', 'pendingEvents', 'simulationId', 'updatedAt'] as const;
+    static $columns = ['aiContext', 'createdAt', 'events', 'id', 'indicators', 'month', 'narrative', 'pendingEvents', 'regime', 'simulationId', 'updatedAt'] as const;
     $columns = SimulationTurnSchema.$columns;
     @column()
     declare aiContext: any | null;
@@ -244,6 +244,8 @@ export class SimulationTurnSchema extends BaseModel {
     declare narrative: string;
     @column()
     declare pendingEvents: any;
+    @column()
+    declare regime: string;
     @column()
     declare simulationId: string;
     @column.dateTime({ autoCreate: true, autoUpdate: true })

@@ -108,6 +108,7 @@ export default class SimulatorController {
                 id: t.id,
                 month: t.month,
                 indicators: t.indicators,
+                regime: t.regime,
                 narrative: t.narrative,
                 events: t.events,
             })),
@@ -232,6 +233,7 @@ export default class SimulatorController {
                 simulationId: simulation.id,
                 month: nextMonth,
                 indicators: result.indicators,
+                regime: result.regime,
                 narrative: result.narrative,
                 events: result.events,
                 aiContext: result.aiContext,
@@ -262,6 +264,7 @@ export default class SimulatorController {
             return response.json({
                 month: newTurn.month,
                 indicators: newTurn.indicators,
+                regime: newTurn.regime,
                 narrative: newTurn.narrative,
                 events: newTurn.events,
                 pendingEvents: newTurn.pendingEvents,

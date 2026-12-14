@@ -4,6 +4,7 @@ import type { BelongsTo } from '@adonisjs/lucid/types/relations';
 import Simulation from '#models/simulation';
 
 import type { SimulationIndicators } from '#types/simulation_indicators';
+import type { RegimeKey } from '#types/simulation_regimes';
 export type { SimulationIndicators };
 
 export type PendingEvent = {
@@ -37,6 +38,9 @@ export default class SimulationTurn extends BaseModel {
         consume: (v) => (typeof v === 'string' ? JSON.parse(v) : v),
     })
     declare indicators: SimulationIndicators;
+
+    @column()
+    declare regime: RegimeKey;
 
     @column()
     declare narrative: string;

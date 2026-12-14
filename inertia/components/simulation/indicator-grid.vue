@@ -8,6 +8,7 @@ import { Checkbox } from '~/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog';
 import { TrendingUp, TrendingDown, Minus, SlidersHorizontal } from '@lucide/vue';
 import { INDICATOR_CATEGORIES, INDICATOR_DEFINITIONS, DEFAULT_VISIBLE_INDICATORS, type IndicatorDefinition, type IndicatorKey, type SimulationIndicators } from '#types/simulation_indicators';
+import type { RegimeKey } from '#types/simulation_regimes';
 
 const props = defineProps<{
     /** Valeurs du mois affiché ; un indicateur absent (tour joué avant son ajout) s'affiche « — ». */
@@ -15,6 +16,8 @@ const props = defineProps<{
     /** Valeurs du mois précédent, pour la variation ; null au premier mois. */
     previous: Partial<SimulationIndicators> | null;
     visibleKeys: IndicatorKey[];
+    /** Régime du mois affiché : certains indicateurs changent de sens avec lui. */
+    regime: RegimeKey;
 }>();
 
 const { t } = useI18n();
@@ -28,6 +31,8 @@ const hiddenCount = computed(() => definitions.length - shown.value.length);
 const byCategory = computed(() =>
     INDICATOR_CATEGORIES.map((category) => ({ category, items: definitions.filter((definition) => definition.category === category) })).filter((group) => group.items.length)
 );
+
+const labelOf = (definition: IndicatorDefinition) => (definition.regimeDependent ? t(`simulator.regimes.${props.regime}.powerBase`) : t(`simulator.indicators.${definition.key}`));
 
 const number = (value: number, digits: number) => value.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -98,7 +103,7 @@ function toggle(key: IndicatorKey, checked: boolean) {
     <div class="space-y-2">
         <div v-if="shown.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <div v-for="definition in shown" :key="definition.key" class="rounded-lg border bg-card p-3 space-y-1">
-                <p class="text-xs text-muted-foreground font-medium">{{ $t(`simulator.indicators.${definition.key}`) }}</p>
+                <p class="text-xs text-muted-foreground font-medium">{{ labelOf(definition) }}</p>
                 <p class="text-xl font-bold tabular-nums">{{ format(definition, values[definition.key as IndicatorKey]) }}</p>
                 <div class="flex items-center gap-1 text-xs">
                     <template v-if="delta(definition.key) !== null">
@@ -135,7 +140,7 @@ function toggle(key: IndicatorKey, checked: boolean) {
                             <label v-for="definition in group.items" :key="definition.key" class="flex items-center justify-between gap-3 cursor-pointer rounded-md px-2 py-1.5 hover:bg-accent">
                                 <span class="flex items-center gap-2.5">
                                     <Checkbox :model-value="visible.includes(definition.key as IndicatorKey)" @update:model-value="(checked) => toggle(definition.key as IndicatorKey, !!checked)" />
-                                    <span class="text-sm">{{ $t(`simulator.indicators.${definition.key}`) }}</span>
+                                    <span class="text-sm">{{ labelOf(definition) }}</span>
                                 </span>
                                 <span class="text-xs text-muted-foreground tabular-nums">{{ format(definition, values[definition.key as IndicatorKey]) }}</span>
                             </label>
