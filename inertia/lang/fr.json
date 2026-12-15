@@ -2,10 +2,7 @@
     "title": "Consilium",
     "home": {
         "title": "Simulateur de gouvernance",
-        "subtitle": "Simulez l'impact de n'importe quelle réforme sur la France, mois par mois. Connectez-vous pour commencer.",
-        "enter": "Accéder au simulateur",
-        "login": "Se connecter",
-        "register": "Créer un compte"
+        "subtitle": "Simulez l'impact de n'importe quelle réforme sur la France, mois par mois. Connectez-vous pour commencer."
     },
     "layout": {
         "nav": {
@@ -570,6 +567,114 @@
             "balance": "Nouveau solde : {n} crédits",
             "play": "Reprendre ma partie",
             "buyMore": "Retour aux packs"
+        }
+    },
+    "landing": {
+        "metaTitle": "Gouvernez la France, assumez les conséquences",
+        "metaDescription": "Simulateur politique : annoncez vos réformes, affrontez les crises et voyez la France réagir mois après mois, sans complaisance.",
+        "hero": {
+            "eyebrow": "Simulateur politique · France",
+            "title": "Gouvernez la France.",
+            "titleAccent": "Le pays vous répondra.",
+            "lead": "Annoncez vos réformes, affrontez les crises, composez avec la rue, le Parlement et les marchés. Mois après mois, une intelligence artificielle simule les conséquences réelles de vos décisions, sans complaisance.",
+            "bonus": "{n} crédits offerts à l'inscription, sans carte bancaire"
+        },
+        "cta": {
+            "start": "Prendre le pouvoir",
+            "login": "J'ai déjà un compte",
+            "resume": "Reprendre mes parties"
+        },
+        "preview": {
+            "month": "Mars 2028",
+            "next": "Mois suivant →",
+            "indicators": {
+                "popularity": "Popularité",
+                "parliament": "Soutien parlementaire",
+                "growth": "Croissance PIB",
+                "unemployment": "Chômage",
+                "deficit": "Déficit / PIB",
+                "tension": "Tension sociale"
+            },
+            "measureTitle": "Sort des mesures ce mois-ci",
+            "measure": "Réforme de l'assurance chômage : dégressivité des allocations",
+            "verdict": "Adoptée après trois semaines de grève, au prix du retrait de la dégressivité. Aucune concertation préalable avec les partenaires sociaux.",
+            "chronicle": "« Les cortèges ont rassemblé près de 400 000 personnes jeudi. À Bercy, on se félicite d'un déficit qui reflue enfin ; à Matignon, on compte les voix qui manqueront à la prochaine motion de censure… »",
+            "caption": "Exemple de mois de jeu"
+        },
+        "steps": {
+            "eyebrow": "Comment ça marche",
+            "title": "Un mandat, mois après mois",
+            "announce": {
+                "title": "Annoncez vos mesures",
+                "text": "Rédigez librement, comme un vrai programme : fiscalité, retraites, énergie, institutions… et fixez la date d'entrée en vigueur."
+            },
+            "react": {
+                "title": "Le pays réagit",
+                "text": "Chaque mois, l'économie, l'opinion, le Parlement, les marchés et le reste du monde réagissent. Vos mesures sont adoptées, édulcorées, retardées ou bloquées."
+            },
+            "advisor": {
+                "title": "Consultez votre Conseiller",
+                "text": "Votre Conseiller d'État connaît tout l'historique de votre mandat. Interrogez-le avant de trancher : il ne vous ménagera pas."
+            },
+            "crises": {
+                "title": "Affrontez l'imprévu",
+                "text": "Grèves, krach, sommet international, catastrophe climatique : des crises surgissent et attendent votre réponse."
+            }
+        },
+        "features": {
+            "eyebrow": "Le moteur",
+            "title": "Un pays vivant, pas un tableur",
+            "lead": "Consilium ne vous donne pas raison : il simule un pays qui résiste, négocie, s'use et vous surprend.",
+            "indicators": {
+                "title": "31 indicateurs",
+                "text": "Croissance, dette, spread, pauvreté, logement, émissions, libertés publiques… Affichez ceux qui comptent pour vous."
+            },
+            "preparation": {
+                "title": "La préparation paie",
+                "text": "Une réforme financée, négociée et juridiquement solide résiste aux aléas. Une annonce improvisée échoue souvent."
+            },
+            "resistance": {
+                "title": "Le réel résiste",
+                "text": "Syndicats, Conseil constitutionnel, Bruxelles, marchés, administration : chaque mesure rencontre ses obstacles."
+            },
+            "impartial": {
+                "title": "Aucun biais idéologique",
+                "text": "Politiques de gauche, de droite, libérales ou étatistes : toutes ont leurs gagnants, leurs perdants et leurs effets pervers."
+            },
+            "memory": {
+                "title": "Des effets qui s'accumulent",
+                "text": "Chaque mois s'appuie sur tous les précédents : vos réformes interagissent, certaines mettent des années à porter leurs fruits."
+            },
+            "wear": {
+                "title": "L'usure du pouvoir",
+                "text": "La popularité s'érode, l'opposition cherche la faille, la conjoncture mondiale peut tout annuler. Tenir est déjà une victoire."
+            }
+        },
+        "regimes": {
+            "eyebrow": "Institutions",
+            "title": "La Ve République n'est pas éternelle",
+            "text": "Vous commencez dans la France d'aujourd'hui. Mais un coup de force, une révolution ou un référendum peuvent tout changer. À vous de conduire la transition, ou de l'empêcher.",
+            "note": "Douze régimes possibles, qui peuvent se combiner."
+        },
+        "pricing": {
+            "eyebrow": "Crédits",
+            "title": "Commencez gratuitement",
+            "bonus": {
+                "title": "{n} crédits offerts",
+                "text": "Dès la vérification de votre email, de quoi jouer vos premiers mois de mandat."
+            },
+            "daily": {
+                "title": "Une recharge chaque jour",
+                "text": "Si votre solde descend sous {n} crédits, il remonte gratuitement à {n} chaque jour."
+            },
+            "packs": {
+                "title": "Des packs dès 5 €",
+                "text": "Sans abonnement. Les crédits achetés n'expirent pas, et le coût de chaque action dépend du calcul réellement utilisé."
+            }
+        },
+        "final": {
+            "title": "Le pouvoir vous attend.",
+            "text": "Combien de temps tiendrez-vous ? Créez votre compte et lancez votre première partie en moins d'une minute."
         }
     }
 }

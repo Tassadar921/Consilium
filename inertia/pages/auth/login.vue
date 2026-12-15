@@ -31,8 +31,13 @@ const handleSubmit = () => {
     <Head :title="$t('auth.login.title')">
         <meta name="robots" content="noindex" />
     </Head>
-    <div class="min-h-screen flex items-center justify-center">
-        <Form :is-loading="form.processing" class="relative flex items-center justify-center border rounded-lg px-15 py-8 m-auto" @submit="handleSubmit">
+    <div class="min-h-screen flex flex-col items-center justify-center gap-10 px-6 pt-28 pb-16">
+        <div class="flex flex-col items-center text-center gap-4">
+            <img :src="'/icons/android-chrome-192x192.png'" alt="Consilium" class="size-16" />
+            <p class="font-serif text-3xl font-light text-slate-800 dark:text-slate-100">{{ $t('home.title') }}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md">{{ $t('home.subtitle') }}</p>
+        </div>
+        <Form :is-loading="form.processing" class="relative flex items-center justify-center border rounded-lg px-15 py-8" @submit="handleSubmit">
             <div class="flex flex-col gap-8">
                 <h1 class="text-2xl font-semibold">{{ $t('auth.login.title') }}</h1>
                 <p class="text-sm text-muted-foreground">{{ $t('auth.login.subtitle') }}</p>

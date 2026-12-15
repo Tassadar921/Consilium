@@ -1,9 +1,10 @@
 import router from '@adonisjs/core/services/router';
 import { middleware } from '#start/kernel';
 import { controllers } from '#generated/controllers';
+import creditsConfig from '#config/credits';
 import { loginThrottle, loginEmailThrottle, registerThrottle, forgotPasswordThrottle, passwordResetThrottle } from '#start/limiter';
 
-router.on('/').renderInertia('home', {}).as('home');
+router.on('/').renderInertia('home', { signupBonus: creditsConfig.signupBonus, dailyRefillFloor: creditsConfig.dailyRefill.floor }).as('home');
 
 router.get('/simulation', [controllers.Simulator, 'index']).as('simulator.index').use([middleware.auth(), middleware.terms(), middleware.dailyRefill()]);
 router.post('/simulation', [controllers.Simulator, 'store']).as('simulator.store').use([middleware.auth(), middleware.terms()]);
